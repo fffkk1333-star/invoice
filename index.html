@@ -353,20 +353,20 @@
   body.comm #commPanel { display: block; }
   body.comm #formPanel, body.comm #previewSingle, body.comm #batchPanel,
   body.comm #batchPreview, body.comm #archivePanel { display: none; }
-  @media (min-width: 1101px) { body.comm main { grid-template-columns: minmax(0, 1180px); justify-content: center; } }
+  @media (min-width: 1101px) { body.comm main { grid-template-columns: minmax(0, 1290px); justify-content: center; } }
   .commcard { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
   .ctable { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
-  .ctable .w-code { width: 60px; }
-  .ctable .w-nm { width: 150px; }
-  .ctable .w-ph { width: 110px; }
-  .ctable .w-parts { width: 200px; }
-  .ctable .w-tot { width: 84px; }
-  .ctable .w-sell { width: 110px; }
-  .ctable .w-num { width: 90px; }
-  .ctable .w-act { width: 44px; }
+  .ctable .w-code { width: 58px; }
+  .ctable .w-nm { width: 148px; }
+  .ctable .w-ph { width: 106px; }
+  .ctable .w-parts { width: 196px; }
+  .ctable .w-tot { width: 80px; }
+  .ctable .w-sell { width: 100px; }
+  .ctable .w-num { width: 86px; }
+  .ctable .w-act { width: 42px; }
   .ctable th {
     background: #faf9f9; color: var(--ink2); font-weight: 600; font-size: 12.5px;
-    text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap;
+    text-align: right; padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: normal; line-height: 1.3;
   }
   .ctable td { padding: 7px 10px; border-bottom: 1px solid #f1efef; vertical-align: middle; }
   .ctable tr:last-child td { border-bottom: 0; }
@@ -383,7 +383,7 @@
   .ctable td.parts { max-width: none; white-space: normal; line-height: 1.35; }
   .ctable td.note { min-width: 0; }
   .ctable input.notein {
-    width: 100%; min-width: 150px; padding: 6px 8px; min-height: 34px;
+    width: 100%; min-width: 0; padding: 6px 8px; min-height: 34px;
     font: 500 13px/1.2 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif;
     border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink);
   }
@@ -424,7 +424,8 @@
       grid-template-areas:
         "code name phone reset"
         "parts parts tot paid"
-        "note note disc comm";
+        "status status disc comm"
+        "note note note note";
       gap: 5px 8px;
       padding: 9px 10px;
       border-bottom: 1px solid #f1efef;
@@ -447,6 +448,12 @@
     .ctable td.disc { grid-area: disc; }
     .ctable td.comm { grid-area: comm; }
     .ctable td.paid { grid-area: paid; text-align: left; }
+    .ctable td.st { grid-area: status; text-align: right; }
+    .ctable td.st::before { content: "الحالة"; display: block; font-size: 10px; color: var(--ink2); margin-bottom: 2px; }
+    .ctable select.stsel { width: auto; min-width: 84px; font-size: 11.5px; min-height: 30px; }
+    .clog .stable td, .clog .stable th { font-size: 11px; padding: 5px 2px; }
+    .clog .stable th:nth-child(1), .clog .stable td:nth-child(1) { display: none; }
+    .csellers .actor input { width: 110px; }
     .ctable button.paidbtn { font-size: 10.5px; padding: 4px 7px; }
     .stable { font-size: 12px; }
     .stable th, .stable td { padding: 6px 3px; }
@@ -482,7 +489,33 @@
     padding: 7px 10px; font: 600 13px/1.2 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif; min-height: 34px; max-width: 200px;
   }
   .crange { font-size: 12.5px; color: var(--ink2); }
-  .ctable .w-paid { width: 88px; }
+  .ctable .w-st { width: 86px; }
+  .ctable .w-paid { width: 86px; }
+  .ctable td.st { text-align: center; }
+  .ctable select.stsel {
+    border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px;
+    padding: 5px 4px; font: 600 12px/1 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif; min-height: 32px; width: 100%;
+  }
+  .ctable select.stsel:focus { outline: 2px solid #cfc7c9; outline-offset: 1px; }
+  .ctable tr.voidrow td.c, .ctable tr.voidrow td.tot, .ctable tr.voidrow td.parts { color: #9d9698; }
+  .ctable tr.voidrow { background: #fbfafa; }
+  .cpay .void b { color: #8a6a12; }
+  .stable .sacts { white-space: nowrap; }
+  .stable button.mini {
+    border: 1px solid var(--line); background: #fff; color: var(--ink2); border-radius: 6px;
+    padding: 4px 8px; margin: 0 2px; font: 600 11.5px/1 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif; cursor: pointer;
+  }
+  .stable button.mini:hover { border-color: #c9c5c6; color: var(--ink); }
+  .stable button.mini.pay { background: #eef7f2; border-color: #bcd8cf; color: #1f6b52; }
+  .stable button.mini:disabled { opacity: .45; cursor: default; }
+  .csellers .cnote { margin: -2px 0 10px; font-size: 12.5px; color: var(--ink2); line-height: 1.5; }
+  .csellers .actor { font-size: 12.5px; color: var(--ink2); }
+  .csellers .actor input {
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-height: 32px; width: 140px;
+    font: 600 13px/1 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif; color: var(--ink);
+  }
+  .clog { margin-top: 12px; }
+  .clog .stable td { font-size: 12.5px; }
   .ctable td.paid { text-align: center; }
   .ctable button.paidbtn {
     border: 1px solid var(--line); background: #fff; color: var(--ink2); border-radius: 999px;
@@ -730,10 +763,10 @@
     <div class="commcard">
       <table class="ctable">
         <colgroup>
-          <col class="w-code"><col class="w-nm"><col class="w-ph"><col class="w-parts"><col class="w-tot"><col class="w-sell"><col class="w-note"><col class="w-num"><col class="w-num"><col class="w-paid"><col class="w-act">
+          <col class="w-code"><col class="w-nm"><col class="w-ph"><col class="w-parts"><col class="w-tot"><col class="w-sell"><col class="w-note"><col class="w-num"><col class="w-num"><col class="w-st"><col class="w-paid"><col class="w-act">
         </colgroup>
         <thead>
-          <tr><th>الكود</th><th>العميل</th><th>الموبايل</th><th>الطلب</th><th>الإجمالي</th><th>اسم السيلز</th><th>سبب الخصم / ملاحظات</th><th>الخصم</th><th>العمولة</th><th>اتدفعت</th><th></th></tr>
+          <tr><th>الكود</th><th>العميل</th><th>الموبايل</th><th>الطلب</th><th>الإجمالي</th><th>اسم السيلز</th><th>سبب الخصم / ملاحظات</th><th>الخصم</th><th>العمولة</th><th>الحالة</th><th>اتدفعت</th><th></th></tr>
         </thead>
         <tbody id="commBody"></tbody>
       </table>
@@ -755,9 +788,21 @@
         </span>
       </div>
       <table class="stable">
-        <thead><tr><th>السيلز</th><th>عدد الأوردرات</th><th>العمولة</th><th>اتدفع</th><th>لسه</th></tr></thead>
+        <thead><tr><th>السيلز</th><th>عدد الأوردرات</th><th>العمولة</th><th>اتدفع</th><th>لسه</th><th>كشف</th></tr></thead>
         <tbody id="sellerBody"></tbody>
         <tfoot id="sellerFoot"></tfoot>
+      </table>
+    </div>
+
+    <div class="csellers clog">
+      <div class="cshead">
+        <h3>سجل التعديلات</h3>
+        <label class="actor">التعديلات من: <input id="actorName" type="text" maxlength="24" placeholder="المكتب"></label>
+      </div>
+      <p class="cnote">أي تغيير في الخصم أو العمولة أو الملاحظات أو الحالة بيتسجل هنا بالوقت وبالاسم اللي فوق، عشان لو حد اعترض على عمولته يبقى فيه مرجع.</p>
+      <table class="stable">
+        <thead><tr><th>الوقت</th><th>الكود</th><th>العميل</th><th>السيلز</th><th>الحقل</th><th>من</th><th>لـ</th><th>مين</th></tr></thead>
+        <tbody id="clogBody"></tbody>
       </table>
     </div>
   </section>
@@ -1267,6 +1312,46 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   $("commSearch").addEventListener("input", function () { commFilter = this.value; renderComm(); });
 
+  $("commPanel").addEventListener("change", function (event) {
+    var sel = event.target;
+    if (!sel.dataset || !sel.dataset.cstatus) return;
+    var index = indexOfUid(sel.dataset.cstatus);
+    if (index < 0) return;
+    var order = batch[index];
+    if (String(order.status || "") === sel.value) return;
+    logChange(order, "status", order.status, sel.value);
+    order.status = sel.value;
+    saveBatch();
+    renderComm();
+  });
+
+  $("commPanel").addEventListener("focusin", function (event) {
+    var el = event.target;
+    if (!el.dataset) return;
+    if (el.dataset.cdisc || el.dataset.ccomm || el.dataset.cnote) el.dataset.before = el.value;
+  });
+
+  $("commPanel").addEventListener("focusout", function (event) {
+    var el = event.target;
+    if (!el.dataset || el.dataset.before === undefined) return;
+    var field = el.dataset.cdisc ? "discount" : (el.dataset.ccomm ? "commission" : (el.dataset.cnote ? "notes" : ""));
+    var uid = el.dataset.cdisc || el.dataset.ccomm || el.dataset.cnote;
+    var before = el.dataset.before;
+    delete el.dataset.before;
+    if (!field) return;
+    if (before === el.value) return;
+    var index = indexOfUid(uid);
+    if (index < 0) return;
+    logChange(batch[index], field, before, el.value);
+    saveBatch();
+    renderChangeLog();
+  });
+
+  $("actorName").addEventListener("change", function () {
+    setActor(this.value);
+    this.value = actorLabel();
+  });
+
   $("commPeriod").addEventListener("click", function (event) {
     var btn = event.target.closest ? event.target.closest("[data-period]") : null;
     if (!btn) return;
@@ -1339,11 +1424,46 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
   $("commPanel").addEventListener("click", function (event) {
+    var stmtBtn = event.target.closest ? event.target.closest("[data-sstmt]") : null;
+    if (stmtBtn) {
+      renderSellerStatement(stmtBtn.getAttribute("data-sstmt"));
+      document.body.classList.add("ssum");
+      window.print();
+      return;
+    }
+    var bulkBtn = event.target.closest ? event.target.closest("[data-spaid]") : null;
+    if (bulkBtn) {
+      var who = bulkBtn.getAttribute("data-spaid");
+      var changed = [];
+      commOrders().forEach(function (o) {
+        if ((sellerName(o) || "بدون سيلز") !== who) return;
+        if (isVoid(o) || o.paid) return;
+        o.paid = todayIso();
+        logChange(o, "paid", "", o.paid);
+        changed.push(o.uid);
+      });
+      if (!changed.length) { showUndo("كل أوردرات " + who + " متعلمة مدفوعة خلاص", null); return; }
+      saveBatch();
+      renderComm();
+      showUndo("اتعلم " + changed.length + " أوردر مدفوعة لـ " + who, function () {
+        changed.forEach(function (uid) {
+          var i = indexOfUid(uid);
+          if (i < 0) return;
+          batch[i].paid = "";
+          logChange(batch[i], "paid", todayIso(), "");
+        });
+        saveBatch();
+        renderComm();
+      });
+      return;
+    }
     var payBtn = event.target.closest ? event.target.closest("[data-cpaid]") : null;
     if (payBtn) {
       var payIndex = indexOfUid(payBtn.getAttribute("data-cpaid"));
       if (payIndex < 0) return;
-      batch[payIndex].paid = batch[payIndex].paid ? "" : todayIso();
+      var payBefore = batch[payIndex].paid || "";
+      batch[payIndex].paid = payBefore ? "" : todayIso();
+      logChange(batch[payIndex], "paid", payBefore, batch[payIndex].paid);
       saveBatch();
       renderComm();
       return;
@@ -1619,6 +1739,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       code: "", customer: "", date: "", address: "", phone: "", phone2: "",
       delegate: "", seller: "", total: "", shipping: "",
       discount: "", calcError: "", commission: "", commissionManual: false, notes: "", paid: "",
+      status: "", log: [],
       lines: [{ qty: "", name: "", price: "", notes: "" }]
     };
   }
@@ -1627,10 +1748,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var out = blankOrder();
     out.uid = order && order.uid ? String(order.uid) : newUid();
     if (order && order.archivedAt) out.archivedAt = String(order.archivedAt);
-    ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total", "shipping", "discount", "calcError", "commission", "notes", "paid"].forEach(function (k) {
+    ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total", "shipping", "discount", "calcError", "commission", "notes", "paid", "status"].forEach(function (k) {
       out[k] = order && order[k] != null ? String(order[k]) : "";
     });
     out.commissionManual = !!(order && order.commissionManual);
+    out.log = (order && Array.isArray(order.log) ? order.log : []).slice(-40).map(function (entry) {
+      return {
+        t: String(entry && entry.t || ""),
+        f: String(entry && entry.f || ""),
+        from: String(entry && entry.from == null ? "" : entry.from),
+        to: String(entry && entry.to == null ? "" : entry.to),
+        by: String(entry && entry.by || "")
+      };
+    });
     out.lines = (order && Array.isArray(order.lines) ? order.lines : []).map(function (line) {
       return { qty: line.qty || "", name: line.name || "", price: line.price || "", notes: line.notes || "" };
     });
@@ -1645,7 +1775,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function applyOrder(order) {
     var copy = cloneOrder(order);
     ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total",
-     "discount", "calcError", "commission", "notes", "paid"].forEach(function (k) {
+     "discount", "calcError", "commission", "notes", "paid", "status"].forEach(function (k) {
       state[k] = copy[k];
     });
     state.commissionManual = copy.commissionManual;
@@ -1827,8 +1957,49 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return day >= range.from && day <= range.to;
   }
 
+  var ACTOR_KEY = "invoice.actor.v1";
+
+  function actorLabel() {
+    try { return localStorage.getItem(ACTOR_KEY) || "المكتب"; } catch (e) { return "المكتب"; }
+  }
+
+  function setActor(value) {
+    try { localStorage.setItem(ACTOR_KEY, String(value || "").trim() || "المكتب"); } catch (e) { /* ignore */ }
+  }
+
+  function nowStamp() {
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, "0"); }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function logChange(order, field, from, to) {
+    if (!order) return;
+    if (!Array.isArray(order.log)) order.log = [];
+    order.log.push({
+      t: nowStamp(),
+      f: String(field || ""),
+      from: String(from == null ? "" : from),
+      to: String(to == null ? "" : to),
+      by: actorLabel()
+    });
+    if (order.log.length > 40) order.log = order.log.slice(-40);
+  }
+
+  function isVoid(order) {
+    return !!order && (order.status === "cancelled" || order.status === "returned");
+  }
+
+  function statusLabel(order) {
+    if (!order) return "عادي";
+    if (order.status === "cancelled") return "ملغي";
+    if (order.status === "returned") return "مرتجع";
+    return "عادي";
+  }
+
   function reviewReasons(order) {
     var out = [];
+    if (isVoid(order)) return out;
     if (numOf(order && order.discount) > 0 && !String((order && order.notes) || "").trim()) out.push("خصم من غير سبب");
     if (order && order.commissionManual) out.push("عمولة بإيدك");
     return out;
@@ -1898,13 +2069,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var list = commOrders();
     var map = {}, order = [];
     list.forEach(function (o) {
+      if (isVoid(o)) return;
       var name = sellerName(o) || "بدون سيلز";
-      if (!map[name]) { map[name] = { name: name, count: 0, comm: 0, paid: 0, due: 0 }; order.push(name); }
+      if (!map[name]) { map[name] = { name: name, count: 0, comm: 0, paid: 0, due: 0, open: 0 }; order.push(name); }
       var info = commissionFor(o);
       map[name].count += 1;
       map[name].comm += info.value;
       if (o.paid) map[name].paid += info.value;
-      else map[name].due += info.value;
+      else { map[name].due += info.value; map[name].open += 1; }
     });
     var rows = order.map(function (k) { return map[k]; }).sort(function (a, b) { return b.comm - a.comm; });
     var sum = { count: 0, comm: 0, paid: 0, due: 0 };
@@ -1912,14 +2084,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     body.innerHTML = rows.length
       ? rows.map(function (r) {
           return '<tr><td class="nm">' + esc(r.name) + "</td><td>" + r.count + "</td><td>" + fmtNum(r.comm) +
-            "</td><td>" + fmtNum(r.paid) + "</td><td>" + fmtNum(r.due) + "</td></tr>";
+            "</td><td>" + fmtNum(r.paid) + "</td><td>" + fmtNum(r.due) + "</td>" +
+            '<td class="sacts"><button type="button" class="mini" data-sstmt="' + esc(r.name) + '" title="كشف عمولة ' + esc(r.name) + ' للطباعة">كشف</button>' +
+            '<button type="button" class="mini' + (r.open ? " pay" : "") + '" data-spaid="' + esc(r.name) + '" title="علّم كل أوردرات ' + esc(r.name) + ' مدفوعة"' +
+              (r.open ? "" : " disabled") + ">✓ الكل</button></td></tr>";
         }).join("")
-      : '<tr><td colspan="5" class="empty">مفيش أوردرات في الفترة دي.</td></tr>';
+      : '<tr><td colspan="6" class="empty">مفيش أوردرات في الفترة دي.</td></tr>';
     var foot = $("sellerFoot");
     if (foot) {
       foot.innerHTML = rows.length
         ? '<tr><td class="nm">الإجمالي (' + rows.length + ' سيلز)</td><td>' + sum.count + '</td><td>' + fmtNum(sum.comm) +
-          "</td><td>" + fmtNum(sum.paid) + "</td><td>" + fmtNum(sum.due) + "</td></tr>"
+          "</td><td>" + fmtNum(sum.paid) + "</td><td>" + fmtNum(sum.due) + '</td><td></td></tr>' 
         : "";
     }
     sellerRowsCache = rows;
@@ -1928,6 +2103,76 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   var sellerRowsCache = [];
   var sellerSumCache = { count: 0, comm: 0, paid: 0, due: 0 };
+
+  var FIELD_LABEL = { discount: "الخصم", commission: "العمولة", notes: "الملاحظات", paid: "اتدفعت", status: "الحالة" };
+
+  function fieldValueText(field, value) {
+    var v = String(value == null ? "" : value);
+    if (field === "status") return v === "cancelled" ? "ملغي" : (v === "returned" ? "مرتجع" : "عادي");
+    if (field === "paid") return v ? printDate(v) : "لسه";
+    return v === "" ? "—" : v;
+  }
+
+  function changeLogRows() {
+    var out = [];
+    commOrders().forEach(function (order) {
+      (order.log || []).forEach(function (entry) { out.push({ order: order, entry: entry }); });
+    });
+    out.sort(function (a, b) { return String(b.entry.t).localeCompare(String(a.entry.t)); });
+    return out.slice(0, 60);
+  }
+
+  function renderChangeLog() {
+    var body = $("clogBody");
+    if (!body) return;
+    var rows = changeLogRows();
+    body.innerHTML = rows.length
+      ? rows.map(function (r) {
+          var t = String(r.entry.t || "");
+          var when = t.slice(5, 10).replace("-", "/") + " " + t.slice(11, 16);
+          return '<tr><td dir="ltr">' + esc(when) + "</td><td>" + esc(r.order.code || "—") + "</td>" +
+            '<td class="nm">' + esc(r.order.customer || "—") + "</td><td>" + esc(sellerName(r.order) || "—") + "</td>" +
+            "<td>" + esc(FIELD_LABEL[r.entry.f] || r.entry.f) + "</td><td>" + esc(fieldValueText(r.entry.f, r.entry.from)) + "</td>" +
+            "<td>" + esc(fieldValueText(r.entry.f, r.entry.to)) + "</td><td>" + esc(r.entry.by || "—") + "</td></tr>";
+        }).join("")
+      : '<tr><td colspan="8" class="empty">مافيش تعديلات مسجلة لحد الآن. أي تغيير في الخصم أو العمولة أو الحالة بيتسجل هنا لوحده.</td></tr>';
+  }
+
+  function renderSellerStatement(name) {
+    var list = commOrders().filter(function (o) { return (sellerName(o) || "بدون سيلز") === name; });
+    var comm = 0, paid = 0, due = 0, paidCount = 0, liveCount = 0;
+    list.forEach(function (o) {
+      if (isVoid(o)) return;
+      liveCount += 1;
+      var value = commissionFor(o).value;
+      comm += value;
+      if (o.paid) { paid += value; paidCount += 1; } else due += value;
+    });
+    var rows = list.map(function (o, i) {
+      var info = commissionFor(o);
+      var voided = isVoid(o);
+      return "<tr" + (voided ? ' style="color:#8a8a8a"' : "") + "><td>" + (i + 1) + "</td><td>" + esc(o.code || "-") +
+        "</td><td>" + esc(printDate(o.date)) + '</td><td class="name">' + esc(o.customer || "-") + "</td>" +
+        '<td class="name">' + esc(orderParts(o) || "-") + "</td><td>" + esc(o.total || "-") + "</td>" +
+        "<td>" + (numOf(o.discount) ? fmtNum(numOf(o.discount)) : "-") + "</td>" +
+        "<td>" + (voided ? statusLabel(o) : fmtNum(info.value)) + "</td>" +
+        "<td>" + (voided ? "مستثنى" : (o.paid ? "✓ " + printDate(o.paid) : "لسه")) + "</td></tr>";
+    }).join("");
+    $("ssumWrap").innerHTML =
+      '<div class="summary-page">' +
+        '<div class="shead"><div class="n">' + esc(BRAND.name) + '</div><div class="s">' + esc(BRAND.sub) + "</div></div>" +
+        "<h1>كشف عمولة: " + esc(name) + "</h1>" +
+        '<p style="text-align:center;font-size:11pt;margin:0 0 4mm">' + esc(periodLabel()) +
+          " · اطبع في " + esc(printDate(todayIso())) + "</p>" +
+        (rows.length
+          ? "<table><thead><tr><th>#</th><th>الكود</th><th>التاريخ</th><th>العميل</th><th>الطلب</th><th>الإجمالي</th><th>الخصم</th><th>العمولة</th><th>اتدفعت</th></tr></thead><tbody>" +
+            rows + "</tbody></table>" +
+            '<div class="grand"><span>عدد الأوردرات: ' + liveCount + "</span><span>العمولة: " + fmtNum(comm) + " جنيه</span></div>" +
+            '<div class="srow"><span>اتدفع: ' + fmtNum(paid) + " جنيه (" + paidCount + " أوردر)</span><span>لسه: " + fmtNum(due) + " جنيه</span></div>"
+          : '<p style="text-align:center;font-size:12pt">مفيش أوردرات للسيلز ده في الفترة دي.</p>') +
+        '<div class="foot"><span>توقيع السيلز: ...............................</span><span>توقيع المسؤول: ...............................</span></div>' +
+      "</div>";
+  }
 
   function renderSellerSheet() {
     var rows = sellerRowsCache.slice();
@@ -1960,6 +2205,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     commShown.forEach(function (uid) {
       var index = indexOfUid(uid);
       if (index < 0) return;
+      if (isVoid(batch[index])) return;
       var info = commissionFor(batch[index]);
       total += info.value;
       if (info.manual) manual += 1;
@@ -1972,27 +2218,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!box) return;
     var shown = commShownTotal();
     box.textContent = fmtNum(shown.total);
-    var paidSum = 0, dueSum = 0, paidCount = 0;
+    var paidSum = 0, dueSum = 0, paidCount = 0, liveCount = 0, voidCount = 0;
     commShown.forEach(function (uid) {
       var index = indexOfUid(uid);
       if (index < 0) return;
-      var value = commissionFor(batch[index]).value;
-      if (batch[index].paid) { paidSum += value; paidCount += 1; } else { dueSum += value; }
+      var order = batch[index];
+      if (isVoid(order)) { voidCount += 1; return; }
+      liveCount += 1;
+      var value = commissionFor(order).value;
+      if (order.paid) { paidSum += value; paidCount += 1; } else { dueSum += value; }
     });
     var payBox = $("commPay");
     if (payBox) {
       payBox.innerHTML = '<span class="paid">اتدفع: <b>' + fmtNum(paidSum) + "</b> (" + paidCount + " أوردر)</span>" +
-        '<span class="due">لسه: <b>' + fmtNum(dueSum) + "</b> (" + (commShown.length - paidCount) + " أوردر)</span>";
+        '<span class="due">لسه: <b>' + fmtNum(dueSum) + "</b> (" + (liveCount - paidCount) + " أوردر)</span>" +
+        (voidCount ? '<span class="void">مستثنى: <b>' + voidCount + "</b> ملغي/مرتجع</span>" : "");
     }
-    var all = 0;
-    batch.forEach(function (order) { all += commissionFor(order).value; });
-    var meta = commShown.length + " أوردر";
+    var all = 0, allCount = 0;
+    batch.forEach(function (order) {
+      if (isVoid(order)) return;
+      all += commissionFor(order).value;
+      allCount += 1;
+    });
+    var meta = liveCount + " أوردر";
     if (shown.manual) meta += " · " + shown.manual + " عمولة بإيدك";
+    if (voidCount) meta += " · " + voidCount + " ملغي مستثنى";
     if (commShown.length !== batch.length) {
-      meta += " · إجمالي كل الأوردرات " + fmtNum(all) + " (" + batch.length + " أوردر)";
+      meta += " · إجمالي كل الأوردرات " + fmtNum(all) + " (" + allCount + " أوردر)";
     }
     $("commMeta").textContent = meta;
     renderSellerSum();
+    renderChangeLog();
   }
 
   function commRowInputs(order) {
@@ -2083,6 +2339,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var tr = document.createElement("tr");
       if (info.manual) tr.classList.add("manualrow");
       if (reasons.length) tr.classList.add("needsrev");
+      if (isVoid(order)) tr.classList.add("voidrow");
       tr.innerHTML =
         '<td class="c">' + esc(order.code || "—") +
           (reasons.length ? '<span class="revtag" title="' + esc(reasons.join(" · ")) + '">⚠</span>' : "") + "</td>" +
@@ -2097,6 +2354,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           (info.error ? '<span class="errtag" data-cerr="' + order.uid + '">خطأ −' + fmtNum(info.error) + "</span>" : "") +
         "</td>" +
         '<td class="num comm"><input class="cell' + (info.manual ? " manual" : "") + '" data-ccomm="' + order.uid + '" inputmode="decimal" dir="ltr" value="' + esc(shown) + '" placeholder="0"></td>' +
+        '<td class="st"><select class="stsel" data-cstatus="' + order.uid + '" aria-label="حالة الأوردر">' +
+          '<option value=""' + (order.status ? "" : " selected") + ">عادي</option>" +
+          '<option value="cancelled"' + (order.status === "cancelled" ? " selected" : "") + ">ملغي</option>" +
+          '<option value="returned"' + (order.status === "returned" ? " selected" : "") + ">مرتجع</option>" +
+        "</select></td>" +
         '<td class="paid"><button type="button" class="paidbtn' + (order.paid ? " on" : "") + '" data-cpaid="' + order.uid + '" aria-pressed="' + (order.paid ? "true" : "false") + '" title="' +
           (order.paid ? "اتدفعت يوم " + esc(printDate(order.paid)) + " — دوس تلغي" : "دوس لما تتقبض") + '">' +
           (order.paid ? "✓ اتدفعت" : "لسه") + "</button></td>" +
@@ -2281,7 +2543,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       batch.push(copy);
       selected[copy.uid] = true;
     } else if (typeof editIndex === "number" && batch[editIndex]) {
-      copy.uid = batch[editIndex].uid;
+      var prev = batch[editIndex];
+      copy.uid = prev.uid;
+      copy.log = (prev.log || []).slice();
+      ["discount", "commission", "notes", "status"].forEach(function (k) {
+        if (String(prev[k] || "") !== String(copy[k] || "")) logChange(copy, k, prev[k], copy[k]);
+      });
       batch[editIndex] = copy;
       selected[copy.uid] = true;
     }
@@ -2831,7 +3098,7 @@ function parseOrders(raw) {
   });
 
   /* ---------- export / import ---------- */
-  var CSV_HEAD = ["كود", "التاريخ", "العميل", "الموبايل", "موبايل 2", "العنوان", "السطور", "عدد السطور", "الشحن", "الإجمالي", "الخصم", "خطأ حساب", "ملاحظات", "العمولة", "السيلر", "المندوب", "اتدفعت"];
+  var CSV_HEAD = ["كود", "التاريخ", "العميل", "الموبايل", "موبايل 2", "العنوان", "السطور", "عدد السطور", "الشحن", "الإجمالي", "الخصم", "خطأ حساب", "ملاحظات", "العمولة", "السيلر", "المندوب", "اتدفعت", "الحالة"];
 
   function csvCell(value) {
     return '"' + String(value == null ? "" : value).replace(/\r?\n/g, " ").replace(/"/g, '""') + '"';
@@ -2867,7 +3134,7 @@ function parseOrders(raw) {
         (order.lines || []).filter(function (l) { return l.qty || l.name; }).length,
         order.shipping || "", order.total, order.discount || "", order.calcError || "",
         order.notes || "", commissionFor(order).value, order.seller, order.delegate,
-        order.paid ? printDate(order.paid) : ""
+        order.paid ? printDate(order.paid) : "", statusLabel(order) === "عادي" ? "" : statusLabel(order)
       ].map(csvCell).join(","));
     });
     var blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
@@ -2940,6 +3207,8 @@ function parseOrders(raw) {
         order.seller = get("السيلر");
         order.delegate = get("المندوب");
         order.paid = get("اتدفعت");
+        var stLabel = get("الحالة");
+        order.status = stLabel === "ملغي" ? "cancelled" : (stLabel === "مرتجع" ? "returned" : "");
         var items = get("السطور").split("|").map(function (x) { return x.trim(); }).filter(Boolean);
         var parsedLines = items.map(function (x) { return parseProductLine(x); }).filter(Boolean);
         order.lines = parsedLines.length ? parsedLines : [{ qty: "", name: "", price: "", notes: "" }];
@@ -3059,6 +3328,7 @@ function parseOrders(raw) {
   batch = loadBatch();
   archive = loadArchive();
   loadCommFilters();
+  if ($("actorName")) $("actorName").value = actorLabel();
   batch.forEach(function (order) { selected[order.uid] = true; });
   fillForm();
   render();

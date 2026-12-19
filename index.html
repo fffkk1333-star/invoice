@@ -384,6 +384,11 @@
   .weekcard .wcode:focus { outline: 2px solid #cfc7c9; outline-offset: 1px; }
   .weekcard .wadd { min-height: 52px; padding: 0 30px; font-size: 16px; border-radius: 10px; }
   .weekcard .wfiles { min-height: 52px; padding: 0 18px; font-size: 15px; border-radius: 10px; flex: 0 0 auto; }
+  .storewarn {
+    margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #fff3cd; border: 1px solid #e6cf8b;
+    color: #7a5b00; font-size: 13.5px; font-weight: 600; line-height: 1.6;
+  }
+  .storewarn[hidden] { display: none; }
   .weekcard .wmsg { margin-top: 10px; font-size: 14px; min-height: 20px; font-weight: 600; }
   .weekcard .wmsg.ok { color: #1f6b52; }
   .weekcard .wmsg.bad { color: #a8412f; }
@@ -752,6 +757,7 @@
 </div>
 
 <main>
+    <div class="storewarn" id="storeWarn" hidden></div>
   <section class="form" id="formPanel">
     <div class="editbar" id="editBar">
       <span id="editLabel">بتعدل أوردر</span>
@@ -879,6 +885,9 @@
         <input id="weekCode" class="wcode" inputmode="numeric" dir="ltr" placeholder="كود الأوردر" autocomplete="off" maxlength="10">
         <button type="button" class="btn primary wadd" id="weekAdd">إضافة</button>
         <button type="button" class="btn wfiles" id="sfOpen">ملفات السيلز</button>
+        <button type="button" class="btn wfiles" id="backupBtn">احفظ نسخة</button>
+        <button type="button" class="btn wfiles" id="restoreBtn">ارجع نسخة</button>
+        <input type="file" id="restoreFile" accept=".json,application/json" hidden>
       </div>
       <div class="wmsg" id="weekMsg"></div>
       <p class="wmeta" id="weekMeta"></p>
@@ -1654,6 +1663,61 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   $("sfClose").addEventListener("click", function () { $("sellerFiles").hidden = true; });
 
+  $("backupBtn").addEventListener("click", function () {
+    var payload = {
+      app: "invoice", savedAt: new Date().toISOString(), version: BATCH_VERSION,
+      count: batch.length, orders: batch
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 1)], { type: "application/json;charset=utf-8" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "نسخة-الفواتير-" + todayIso() + ".json";
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(link.href); if (link.parentNode) link.parentNode.removeChild(link); }, 1500);
+    showUndo("اتنزلت نسخة فيها " + batch.length + " أوردر — احتفظ بالملف بره المتصفح", null);
+  });
+
+  $("restoreBtn").addEventListener("click", function () { $("restoreFile").click(); });
+
+  $("restoreFile").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var input = this;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var orders = parseStoredOrders(String(reader.result || ""));
+      input.value = "";
+      if (!orders) { showUndo("الملف مش نسخة صالحة — اختار ملف نزّلته من «احفظ نسخة»", null); return; }
+      var question = "هيتم استبدال القائمة الحالية (" + batch.length + " أوردر) بالنسخة اللي في الملف (" +
+        orders.length + " أوردر). متأكد؟";
+      if (!window.confirm(question)) return;
+      batch = orders.map(cloneOrder);
+      selected = {};
+      saveBatch();
+      renderWeek();
+      renderBatchList();
+      renderBatchPages();
+      renderComm();
+      showUndo("اترجعت نسخة فيها " + batch.length + " أوردر", null);
+    };
+    reader.onerror = function () { showUndo("مقدرتش أقرا الملف", null); };
+    reader.readAsText(file);
+  });
+
+  /* another tab changed the list: take its version instead of overwriting it later */
+  window.addEventListener("storage", function (event) {
+    if (!event || event.key !== BATCH_KEY || !event.newValue) return;
+    var orders = parseStoredOrders(event.newValue);
+    if (!orders) return;
+    batch = orders.map(cloneOrder);
+    selected = {};
+    renderWeek();
+    renderBatchList();
+    renderBatchPages();
+    renderComm();
+  });
+
   $("sfPrintAll").addEventListener("click", function () { printSellerPages(sellerNamesInList()); });
 
   $("sfCsvAll").addEventListener("click", function () {
@@ -1661,6 +1725,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
   $("sellerFiles").addEventListener("click", function (event) {
+    var textBtn = event.target.closest ? event.target.closest("[data-sftext]") : null;
+    if (textBtn) {
+      var who = textBtn.getAttribute("data-sftext");
+      statementScope = "week";
+      var body = sellerStatementText(who);
+      statementScope = "comm";
+      $("sendName").textContent = who;
+      $("sendText").value = body;
+      $("sendHint").textContent = "";
+      $("sendPanel").hidden = false;
+      $("sendText").focus();
+      $("sendText").select();
+      return;
+    }
     var printBtn = event.target.closest ? event.target.closest("[data-sfprint]") : null;
     if (printBtn) { printSellerPages([printBtn.getAttribute("data-sfprint")]); return; }
     var csvBtn = event.target.closest ? event.target.closest("[data-sfcsv]") : null;
@@ -2041,7 +2119,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   /* ---------- batch mode ---------- */
   var BATCH_KEY = "invoice.batch.v1";
+  var BATCH_BACKUP_KEY = "invoice.batch.backup.v1";
+  var BATCH_RESCUE_KEY = "invoice.batch.unreadable.v1";
   var BATCH_VERSION = "seed-2";
+  var storageOk = true;
+  var storageNote = "";
+  var restoredCount = 0;
 
   /* Orders written into the file. Each one: code, customer, date, address,
      phone, phone2, delegate, seller, total, lines[{qty,name,notes}]. */
@@ -2225,21 +2308,69 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     state.lines = copy.lines;
   }
 
-  function loadBatch() {
+  /* Any stored shape is accepted: a bare array, or an object with an orders
+     array under any version. A saved list is never thrown away for a version
+     mismatch, and an unreadable one is kept instead of being overwritten. */
+  function parseStoredOrders(raw) {
+    if (!raw) return null;
     try {
-      var raw = localStorage.getItem(BATCH_KEY);
-      if (raw) {
-        var data = JSON.parse(raw);
-        if (data && data.version === BATCH_VERSION && Array.isArray(data.orders)) {
-          return data.orders.map(cloneOrder);
-        }
-      }
-    } catch (e) { /* ignore */ }
+      var data = JSON.parse(raw);
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.orders)) return data.orders;
+    } catch (e) { /* unreadable */ }
+    return null;
+  }
+
+  function loadBatch() {
+    var raw = null;
+    try { raw = localStorage.getItem(BATCH_KEY); } catch (e) { storageOk = false; }
+    if (raw) {
+      var orders = parseStoredOrders(raw);
+      if (orders) return orders.map(cloneOrder);
+      try { localStorage.setItem(BATCH_RESCUE_KEY, raw); } catch (e) { /* ignore */ }
+      storageNote = "البيانات المحفوظة على الجهاز مش مقروءة — سيبتها زي ما هي في مكان آمن، ولو عندك ملف نسخة ارفعه بـ«ارجع نسخة».";
+    }
+    var backup = null;
+    try { backup = localStorage.getItem(BATCH_BACKUP_KEY); } catch (e) { /* ignore */ }
+    var backed = parseStoredOrders(backup);
+    if (backed && backed.length) {
+      restoredCount = backed.length;
+      return backed.map(cloneOrder);
+    }
     return BATCH_SEED.map(cloneOrder);
   }
 
   function saveBatch() {
-    try { localStorage.setItem(BATCH_KEY, JSON.stringify({ version: BATCH_VERSION, orders: batch })); } catch (e) { /* ignore */ }
+    try {
+      var previous = localStorage.getItem(BATCH_KEY);
+      if (previous && parseStoredOrders(previous)) localStorage.setItem(BATCH_BACKUP_KEY, previous);
+      localStorage.setItem(BATCH_KEY, JSON.stringify({ version: BATCH_VERSION, orders: batch }));
+      var written = localStorage.getItem(BATCH_KEY);
+      storageOk = !!written && parseStoredOrders(written) !== null;
+    } catch (e) {
+      storageOk = false;
+    }
+    updateStorageWarning();
+  }
+
+  function storageProbe() {
+    try {
+      var key = "invoice.probe.v1";
+      localStorage.setItem(key, "1");
+      var ok = localStorage.getItem(key) === "1";
+      localStorage.removeItem(key);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function updateStorageWarning() {
+    var box = $("storeWarn");
+    if (!box) return;
+    var text = "";
+    if (!storageOk) text = "المتصفح مش بيحفظ البيانات على الجهاز ده. دوس «احفظ نسخة» قبل ما تقفل الصفحة، وارجعها بـ«ارجع نسخة».";
+    else if (storageNote) text = storageNote;
+    box.textContent = text;
+    box.hidden = !text;
   }
 
   /* Orders added before the notes were split into "written reason" and "accountant note"
@@ -2906,7 +3037,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function sellerStatementText(name) {
     var list = statementOrders().filter(function (o) { return (sellerName(o) || "بدون سيلز") === name; });
     var comm = 0, paid = 0, due = 0, liveCount = 0;
-    var lines = ["كشف عمولة " + name, periodLabel(), ""];
+    var period = statementScope === "week" ? "عمولات القائمة · " + listSpanLabel() : periodLabel();
+    var lines = ["كشف عمولة " + name, period, ""];
     list.forEach(function (o) {
       var info = commissionFor(o);
       var voided = isVoid(o);
@@ -3020,7 +3152,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return '<tr><td class="nm">' + esc(name) + "</td><td>" + t.count + "</td><td>" + fmtNum(t.comm) +
         "</td><td>" + fmtNum(t.paid) + "</td><td>" + fmtNum(t.due) + '</td><td class="sfcell">' +
         '<button type="button" class="mini" data-sfprint="' + esc(name) + '">اطبع</button>' +
-        '<button type="button" class="mini" data-sfcsv="' + esc(name) + '">CSV</button></td></tr>';
+        '<button type="button" class="mini" data-sfcsv="' + esc(name) + '">CSV</button>' +
+        '<button type="button" class="mini" data-sftext="' + esc(name) + '">كشف نص</button></td></tr>';
     }).join("");
   }
 
@@ -4329,8 +4462,15 @@ function parseOrders(raw) {
   /* ---------- boot ---------- */
   var restored = load();
   if (!state.date) state.date = todayIso();
+  storageOk = storageProbe();
   batch = loadBatch();
   markAccountantNotes();
+  updateStorageWarning();
+  if (restoredCount) {
+    setTimeout(function () {
+      showUndo("رجعت آخر نسخة محفوظة على الجهاز (" + restoredCount + " أوردر)", null);
+    }, 600);
+  }
   archive = loadArchive();
   loadCommFilters();
   if ($("actorName")) $("actorName").value = actorLabel();

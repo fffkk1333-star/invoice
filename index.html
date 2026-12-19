@@ -383,6 +383,7 @@
   }
   .weekcard .wcode:focus { outline: 2px solid #cfc7c9; outline-offset: 1px; }
   .weekcard .wadd { min-height: 52px; padding: 0 30px; font-size: 16px; border-radius: 10px; }
+  .weekcard .wfiles { min-height: 52px; padding: 0 18px; font-size: 15px; border-radius: 10px; flex: 0 0 auto; }
   .weekcard .wmsg { margin-top: 10px; font-size: 14px; min-height: 20px; font-weight: 600; }
   .weekcard .wmsg.ok { color: #1f6b52; }
   .weekcard .wmsg.bad { color: #a8412f; }
@@ -409,6 +410,7 @@
     body.week main { padding-left: 10px; padding-right: 10px; }
     .weekcard .wcode { flex: 1 1 100%; }
     .weekcard .wadd { flex: 1 1 100%; }
+    .weekcard .wfiles { flex: 1 1 100%; }
     .weekcard .qrow label { flex: 1 1 44%; }
     .weekcard .qrow label.wide { flex: 1 1 100%; }
     .weekcard .qrow input { width: 100%; }
@@ -870,12 +872,13 @@
 
   <section class="weeklist" id="weekPanel">
     <h2>عمولات الأسبوع</h2>
-    <p class="note">اكتب كود الأوردر ودوس إضافة — بييجي بالعميل والسيلز والسطور والإجمالي، والعمولة بتتحسب لوحدها. أي كود بتضيفه بيظهر هنا على طول مهما كان تاريخه، والإجمالي تحت بيجمع السطور اللي في القائمة. اللي بتضيفه هنا هو نفسه اللي في تاب العمولات.</p>
+    <p class="note">اكتب كود الأوردر ودوس إضافة — بييجي بالعميل والسيلز والسطور والإجمالي، والعمولة بتتحسب لوحدها. أي كود بتضيفه بيظهر هنا على طول مهما كان تاريخه، والإجمالي وعدد الأوردرات فوق بيجمعوا السطور اللي في القائمة. اللي بتضيفه هنا هو نفسه اللي في تاب العمولات.</p>
 
     <div class="weekcard">
       <div class="wrow">
         <input id="weekCode" class="wcode" inputmode="numeric" dir="ltr" placeholder="كود الأوردر" autocomplete="off" maxlength="10">
         <button type="button" class="btn primary wadd" id="weekAdd">إضافة</button>
+        <button type="button" class="btn wfiles" id="sfOpen">ملفات السيلز</button>
       </div>
       <div class="wmsg" id="weekMsg"></div>
       <p class="wmeta" id="weekMeta"></p>
@@ -895,6 +898,27 @@
       </div>
     </div>
 
+    <div class="ctotals">
+      <span class="big"><span>إجمالي العمولات في القائمة</span><b id="weekTotal">0</b></span>
+      <span class="big"><span>عدد الأوردرات</span><b id="weekOrdersCount">0</b></span>
+      <span class="cmeta" id="weekCount"></span>
+    </div>
+
+    <div class="csellers" id="sellerFiles" hidden>
+      <div class="cshead">
+        <h3>ملفات السيلز</h3>
+        <span class="acts">
+          <button type="button" class="btn primary" id="sfPrintAll">اطبع كل السيلرات (صفحة لكل واحدة)</button>
+          <button type="button" class="btn" id="sfCsvAll">CSV فيه كل السيلرات</button>
+          <button type="button" class="btn ghost" id="sfClose">اقفل</button>
+        </span>
+      </div>
+      <p class="cnote">كل سيلز ليها ورقة A4 لوحدها: اسمها والفترة وأوردراتها والإجماليات. «اطبع» بيطلع ورقها بس، و«اطبع كل السيلرات» بيطلع ورقة لكل واحدة في نفس الطبعة، و«CSV» بينزل ملف باسمها تقدر تبعته لها.</p>
+      <table class="stable">
+        <thead><tr><th>السيلز</th><th>عدد الأوردرات</th><th>العمولة</th><th>اتدفع</th><th>لسه</th><th>ملف</th></tr></thead>
+        <tbody id="sfBody"></tbody>
+      </table>
+    </div>
     <div class="cfilters">
       <span class="chip rev" id="weekRevChip" title="سطور محتاجة مراجعة: خصم من غير سبب مكتوب، أو عمولة متعددة بإيدك">محتاج مراجعة <b id="weekRevCount">0</b></span>
       <span class="crange" id="weekRange"></span>
@@ -912,16 +936,10 @@
       </table>
     </div>
 
-    <div class="ctotals">
-      <span class="big"><span>إجمالي العمولات في القائمة</span><b id="weekTotal">0</b></span>
-      <span class="cmeta" id="weekCount"></span>
-    </div>
-
     <div class="csellers">
       <div class="cshead">
         <h3>إجمالي كل سيلز في القائمة</h3>
         <span class="acts">
-          <button type="button" class="btn primary" id="sfOpen">ملفات السيلز</button>
           <button type="button" class="btn" id="weekPrint">ملخص السيلز للطباعة</button>
           <button type="button" class="btn" id="weekCsv">تصدير عمولات القائمة (CSV)</button>
         </span>
@@ -932,21 +950,6 @@
       </table>
     </div>
 
-    <div class="csellers" id="sellerFiles" hidden>
-      <div class="cshead">
-        <h3>ملفات السيلز</h3>
-        <span class="acts">
-          <button type="button" class="btn primary" id="sfPrintAll">اطبع كل السيلرات</button>
-          <button type="button" class="btn" id="sfCsvAll">CSV فيه كل السيلرات</button>
-          <button type="button" class="btn ghost" id="sfClose">اقفل</button>
-        </span>
-      </div>
-      <p class="cnote">كل سيلز ليها ورقة A4 لوحدها: اسمها والفترة وأوردراتها والإجماليات. «اطبع» بيطلع ورقها بس، و«CSV» بينزل ملف باسمها تقدر تبعته لها.</p>
-      <table class="stable">
-        <thead><tr><th>السيلز</th><th>عدد الأوردرات</th><th>العمولة</th><th>اتدفع</th><th>لسه</th><th>ملف</th></tr></thead>
-        <tbody id="sfBody"></tbody>
-      </table>
-    </div>
   </section>
 
   <section class="commlist" id="commPanel">
@@ -2623,6 +2626,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       count += 1;
     });
     if ($("weekTotal")) $("weekTotal").textContent = fmtNum(total);
+    if ($("weekOrdersCount")) $("weekOrdersCount").textContent = String(count);
     if ($("weekRevCount")) {
       $("weekRevCount").textContent = String(list.filter(function (o) { return reviewReasons(o).length > 0; }).length);
     }

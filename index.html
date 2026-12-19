@@ -295,11 +295,65 @@
   body:not(.batch) .batchlist, body:not(.batch) #batchPreview { display: none; }
   body.batch #formPanel, body.batch #previewSingle { display: none; }
 
+  /* ---------- paste box ---------- */
+  .pastebar { max-width: 1500px; margin: 14px auto 0; padding: 0 22px; }
+  .pastecard { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .pastehead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pastehead strong { font-size: 15px; }
+  .pastehead .hint { flex: 1 1 260px; }
+  .pastebody { display: grid; gap: 12px; margin-top: 10px; }
+  @media (min-width: 1000px) { .pastebody.hasresult { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .pastebody textarea {
+    width: 100%; min-height: 96px; resize: vertical;
+    font: 400 14px/1.6 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: #fff; color: var(--ink);
+  }
+  .pasteacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .parsed { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #fcfaf9; font-size: 14px; }
+  .parsed h3 { font-size: 14px; margin: 0 0 8px; }
+  .parsed ul { list-style: none; margin: 0; padding: 0; }
+  .parsed li { display: flex; gap: 8px; padding: 3px 0; align-items: baseline; }
+  .parsed li .k { color: var(--ink2); flex: 0 0 92px; font-size: 13px; }
+  .parsed li .v { flex: 1 1 auto; }
+  .parsed li.miss .v { color: #a49c9e; }
+  .parsed .ok { color: var(--teal); font-weight: 700; }
+  .parsed .no { color: #c0392b; font-weight: 700; }
+  .parsed .orders { margin-top: 6px; }
+  .parsed .orders div { padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .parsed .acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .parsed .bad { color: #8a2b20; background: #fdf3f1; border: 1px solid #e8c4bf; border-radius: 8px; padding: 10px; }
+  .counter { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; margin: 6px 0 10px; font-size: 14px; }
+  .counter b { font-size: 17px; }
+  .counter .sub { color: var(--ink2); font-size: 13px; }
+  /* ---------- daily summary sheet ---------- */
+  #summaryWrap { display: none; }
+  body.summary #summaryWrap { display: block; }
+  body.summary .pastebar, body.summary .tabs { display: none; }
+  body.summary main > section:not(#summaryWrap) { display: none; }
+  @media screen { body.summary main { padding-top: 10px; } }
+  .summary-page {
+    width: 210mm; min-height: 297mm; padding: 14mm 12mm; margin: 0 auto; background: #fff;
+    font-family: "Cairo", Arial, "Segoe UI", Tahoma, sans-serif; color: #111;
+  }
+  .summary-page .shead { text-align: center; border-bottom: 2px solid #111; padding-bottom: 5mm; margin-bottom: 6mm; }
+  .summary-page .shead .n { font-size: 17pt; font-weight: 700; }
+  .summary-page .shead .s { font-size: 10pt; color: #444; margin-top: 1.5mm; }
+  .summary-page h1 { font-size: 14pt; margin: 0 0 5mm; text-align: center; }
+  .summary-page table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  .summary-page th, .summary-page td { border: 1px solid #333; padding: 2.2mm 2mm; text-align: center; }
+  .summary-page th { background: #f0ece9; font-weight: 700; }
+  .summary-page td.name { text-align: right; }
+  .summary-page .grand { margin-top: 6mm; display: flex; justify-content: space-between; font-size: 12pt; font-weight: 700; border: 2px solid #111; padding: 3mm 4mm; }
+  .summary-page .foot { margin-top: 10mm; display: flex; justify-content: space-between; font-size: 10pt; color: #333; }
   /* ---------- print ---------- */
   @page { size: A4 portrait; margin: 0; }
   @media print {
     html, body { background: #fff; }
-    .topbar, .form, .preview .caption, .tabs, .batchlist, .editbar, .confirmbar, .undobar { display: none !important; }
+    .topbar, .form, .preview .caption, .tabs, .batchlist, .editbar, .confirmbar, .undobar, .pastebar, .counter { display: none !important; }
+    body.summary main > section:not(#summaryWrap) { display: none !important; }
+    body.summary #summaryWrap { display: block !important; }
+    body.summary .summary-page { margin: 0; box-shadow: none; }
     body.batch #previewSingle { display: none !important; }
     body:not(.batch) #batchPreview { display: none !important; }
     .bsheet { overflow: visible !important; height: auto !important; margin: 0 !important; break-after: page; page-break-after: always; }
@@ -329,6 +383,26 @@
     <button type="button" class="btn primary" id="printBtn">اطبع الفاتورة</button>
     <button type="button" class="btn" id="blankBtn">اطبع ورقة فاضية</button>
     <button type="button" class="btn ghost" id="clearBtn">امسح البيانات</button>
+  </div>
+</div>
+
+<div class="pastebar" id="pasteBar">
+  <div class="pastecard">
+    <div class="pastehead">
+      <strong>لزق رسالة أوردر</strong>
+      <span class="hint">أوردر واحد أو كذا أوردر مع بعض — بقرا الاسم والموبايل والعنوان والسطور، واللي مش واضح بيفضل فاضي.</span>
+      <button type="button" class="btn ghost" id="pasteToggle">اقفل</button>
+    </div>
+    <div class="pastebody" id="pasteBody">
+      <label class="field"><span>الرسالة زي ما هي</span>
+        <textarea id="pasteText" placeholder="الصق رسالة الواتساب هنا... لو كذا أوردر سيب سطر فاضي بينهم أو حط خط فاصل"></textarea>
+      </label>
+      <div class="parsed" id="parsedBox" hidden></div>
+    </div>
+    <div class="pasteacts">
+      <button type="button" class="btn primary" id="parseBtn">اقرا الرسالة</button>
+      <button type="button" class="btn ghost" id="clearPasteBtn">امسح الرسالة</button>
+    </div>
   </div>
 </div>
 
@@ -387,11 +461,20 @@
     <h2>الأوردرات المحملة</h2>
     <p class="note">كل أوردر بيطبع لوحده على ورقة A4 فيها نسختين. علم على اللي عايز تطبعه، والأوردرات اللي بتتطبع بتنتقل للأرشيف وبتفضل محفوظة هناك.</p>
 
+    <div class="counter" id="batchCounter"></div>
+
     <div class="btools">
       <input type="search" class="search" id="batchSearch" placeholder="ابحث بالكود أو اسم العميل أو الموبايل">
       <button type="button" class="btn" id="selectAllBtn">تحديد الكل</button>
       <button type="button" class="btn" id="archiveBtn">أرشيف</button>
       <button type="button" class="btn danger" id="deleteAllBtn">حذف الكل</button>
+    </div>
+
+    <div class="btools">
+      <button type="button" class="btn" id="exportBtn">تصدير ملف (CSV)</button>
+      <button type="button" class="btn" id="importBtn">استيراد ملف</button>
+      <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+      <button type="button" class="btn" id="summaryBtn">ملخص اليوم للطباعة</button>
     </div>
 
     <div class="confirmbar" id="deleteConfirm" hidden>
@@ -430,6 +513,7 @@
     <p class="caption">معاينة كل الأوردرات المحملة: كل أوردر ورقة لوحده فيها نسختين. الطباعة بتطبع اللي عامل عليه علم بس، أو الكل من زرار "اطبع كل الأوردرات".</p>
     <div id="batchPages"></div>
   </section>
+  <section class="summarywrap" id="summaryWrap"></section>
 </main>
 
 <script>
@@ -962,6 +1046,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
   window.addEventListener("beforeprint", function () {
+    if (document.body.classList.contains("summary")) { renderSummary(); return; }
     if (document.body.classList.contains("blank")) renderBlank();
     else if (mode === "batch") renderBatchPages(printSet || batch);
     else render();
@@ -969,6 +1054,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   window.addEventListener("afterprint", function () {
     document.body.classList.remove("blank");
+    document.body.classList.remove("summary");
     var uids = pendingArchive;
     pendingArchive = null;
     printSet = null;
@@ -1109,7 +1195,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function blankOrder() {
     return {
       code: "", customer: "", date: "", address: "", phone: "", phone2: "",
-      delegate: "", seller: "", total: "",
+      delegate: "", seller: "", total: "", shipping: "",
       lines: [{ qty: "", name: "", price: "", notes: "" }]
     };
   }
@@ -1118,7 +1204,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var out = blankOrder();
     out.uid = order && order.uid ? String(order.uid) : newUid();
     if (order && order.archivedAt) out.archivedAt = String(order.archivedAt);
-    ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total"].forEach(function (k) {
+    ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total", "shipping"].forEach(function (k) {
       out[k] = order && order[k] != null ? String(order[k]) : "";
     });
     out.lines = (order && Array.isArray(order.lines) ? order.lines : []).map(function (line) {
@@ -1247,6 +1333,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     list.forEach(function (order) { box.appendChild(orderCard(order, true)); });
     $("batchCount").textContent = batch.length ? "(" + batch.length + ")" : "";
     updateBatchButtons();
+    renderCounter();
   }
 
   function renderArchive() {
@@ -1260,6 +1347,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     list.forEach(function (order) { box.appendChild(orderCard(order, false)); });
     updateBatchButtons();
+    renderCounter();
   }
 
   function renderBatchPages(list) {
@@ -1448,6 +1536,630 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderBatchPages();
     });
   }
+
+/* Order-text parser: turns a pasted WhatsApp order message into form fields. */
+var AR_MONTHS = {
+  "يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "ابريل": 4, "مايو": 5, "يونيو": 6,
+  "يوليو": 7, "أغسطس": 8, "اغسطس": 8, "سبتمبر": 9, "أكتوبر": 10, "اكتوبر": 10,
+  "نوفمبر": 11, "ديسمبر": 12
+};
+
+function normDigits(s) {
+  return String(s == null ? "" : s)
+    .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+    .replace(/[\u06f0-\u06f9]/g, function (d) { return String(d.charCodeAt(0) - 0x06f0); });
+}
+
+function stripMarks(line) {
+  return normDigits(line)
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{25A0}-\u{25FF}\u{200D}]/gu, " ")
+    .replace(/^[\s\-–—•·*.:]+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function labelValue(line, labels) {
+  var c = stripMarks(line);
+  for (var i = 0; i < labels.length; i += 1) {
+    var re = new RegExp("^" + labels[i] + "\\s*(?:\\([^)]*\\))?\\s*[:：]\\s*(.*)$");
+    var m = c.match(re);
+    if (m) return m[1].trim();
+  }
+  return null;
+}
+
+function cleanValue(v) {
+  if (v == null) return "";
+  var s = String(v).trim();
+  if (!s || /^[-—–_]+$/.test(s)) return "";
+  return s;
+}
+
+function phonesIn(text) {
+  var out = [];
+  var re = /(?:\+?20)?0?1[0125][\s\-]?\d{3,4}[\s\-]?\d{4}/g;
+  var m;
+  while ((m = re.exec(text))) {
+    var digits = m[0].replace(/[^\d]/g, "");
+    if (digits.indexOf("20") === 0 && digits.length > 11) digits = "0" + digits.slice(2);
+    if (digits.length === 10) digits = "0" + digits;
+    if (digits.length !== 11 || out.indexOf(digits) >= 0) continue;
+    out.push(digits);
+  }
+  return out;
+}
+
+function splitTopPlus(s) {
+  var parts = [], depth = 0, cur = "";
+  for (var i = 0; i < s.length; i += 1) {
+    var ch = s[i];
+    if (ch === "(") depth += 1;
+    if (ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === "+" && depth === 0) { parts.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  parts.push(cur);
+  return parts.map(function (p) { return p.trim(); }).filter(Boolean);
+}
+
+function parseProductLine(raw) {
+  var s = stripMarks(raw).replace(/[▪•·*]/g, " ").replace(/\s+/g, " ").trim();
+  if (!s) return null;
+  var price = "";
+  var eq = s.match(/^(.*?)\s*=\s*([\d,]+(?:\.\d+)?)\s*(?:جنيه|ج\.م|ج|EGP)?\s*$/i);
+  if (eq) { s = eq[1].trim(); price = eq[2]; }
+  var qty = "", name = s;
+  var m = s.match(/^(\d+)\s*(?:×|x|\*)\s*(.+)$/i);
+  if (m) {
+    qty = m[1];
+    name = m[2].trim();
+  } else {
+    m = s.match(/^(\d+)\s+(.+)$/);
+    if (m) { qty = m[1]; name = m[2].trim(); }
+  }
+  var unit = name.match(/^(.*?)\s*(?:×|x)\s*([\d,]+)\s*$/i);
+  if (unit) {
+    name = unit[1].trim();
+    if (!price) price = unit[2];
+  }
+  name = name.replace(/^(?:×|x)\s*/i, "").trim();
+  if (!name) return null;
+  return { qty: qty, name: name, price: price, notes: "" };
+}
+
+function parseDate(text) {
+  var m = text.match(/(\d{1,2})\s+(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر)\s+(\d{4})/);
+  if (!m) {
+    var iso = text.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+    if (iso) return iso[1] + "-" + String(iso[2]).padStart(2, "0") + "-" + String(iso[3]).padStart(2, "0");
+    var dm = text.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+    if (dm) return dm[3] + "-" + String(dm[2]).padStart(2, "0") + "-" + String(dm[1]).padStart(2, "0");
+    return "";
+  }
+  var day = String(Number(m[1])).padStart(2, "0");
+  var month = String(AR_MONTHS[m[2]]).padStart(2, "0");
+  return m[3] + "-" + month + "-" + day;
+}
+
+var STOP_LINE = /^(?:الشحن|الإجمالي|الاجمالي|ملاحظات|السيلر|الخصم|كود|المندوب|التاريخ|عدد الأوردرات)/;
+
+function parseOrderText(raw) {
+  var text = normDigits(String(raw || "").replace(/\r/g, ""));
+  var rawLines = text.split("\n");
+  var out = {
+    code: "", customer: "", date: "", address: "", phone: "", phone2: "",
+    delegate: "", seller: "", total: "", lines: [], notes: "", found: {}
+  };
+
+  var name = "", address = "", total = "", notes = "", code = "", seller = "", delegate = "", shipping = "";
+  var productBlocks = [];
+
+  for (var i = 0; i < rawLines.length; i += 1) {
+    var line = rawLines[i];
+    var bare = stripMarks(line);
+
+    if (!name) {
+      var v = labelValue(line, ["العميل", "الاسم", "اسم العميل", "اسم"]);
+      if (v && v.length > 1) name = cleanValue(v);
+    }
+    if (!name && /👤/.test(line)) {
+      var only = cleanValue(stripMarks(line));
+      if (only && only.length > 1 && !/[:：]/.test(only)) name = only;
+    }
+
+    if (!address) {
+      var a = labelValue(line, ["العنوان", "الأدرس", "الادرس"]);
+      if (a) address = cleanValue(a);
+      else if (/📍/.test(line)) {
+        var loc = cleanValue(stripMarks(line));
+        if (loc && !/^(?:لوكيشن|location)/i.test(loc) && !/^https?:/i.test(loc)) address = loc;
+      }
+    }
+
+    if (!total) {
+      var t = labelValue(line, ["الإجمالي بالشحن", "الاجمالي بالشحن", "الإجمالي", "الاجمالي", "إجمالي", "اجمالي"]);
+      if (t) {
+        var num = t.match(/([\d,]+(?:\.\d+)?)/);
+        if (num) total = num[1];
+      }
+    }
+
+    if (!seller) {
+      var sl = labelValue(line, ["السيلر", "اسم السيلر"]);
+      if (sl) seller = cleanValue(sl);
+    }
+    if (!delegate) {
+      var dl = labelValue(line, ["المندوب", "اسم المندوب"]);
+      if (dl) delegate = cleanValue(dl);
+    }
+    if (!code) {
+      var cd = labelValue(line, ["كود الأوردر", "كود", "الكود"]);
+      if (cd) { var cn = cd.match(/\d{2,}/); if (cn) code = cn[0]; }
+    }
+    if (!notes) {
+      var nt = labelValue(line, ["ملاحظات", "ملاحظة"]);
+      if (nt) notes = cleanValue(nt);
+    }
+    if (!shipping) {
+      var sh = labelValue(line, ["الشحن", "مصاريف الشحن"]);
+      if (sh) {
+        var shn = sh.match(/([\d,]+(?:\.\d+)?)/);
+        if (shn) shipping = shn[1];
+      }
+    }
+
+    var bulk = labelValue(line, ["الأوردر", "الاوردر", "الطلب", "ملخص الطلب", "الأوردر المطلوب"]);
+    if (bulk && bulk.length > 1) {
+      productBlocks.push({ kind: "inline", text: bulk });
+    }
+  }
+
+  /* summary section: lines after "ملخص الطلب" until a known stop label */
+  var inSummary = false;
+  for (var j = 0; j < rawLines.length; j += 1) {
+    var l = rawLines[j];
+    if (/ملخص\s*الطلب/.test(l)) { inSummary = true; continue; }
+    if (!inSummary) continue;
+    var bare2 = stripMarks(l);
+    if (!bare2) { if (productBlocks.length) inSummary = false; continue; }
+    if (STOP_LINE.test(bare2)) { inSummary = false; continue; }
+    productBlocks.push({ kind: "line", text: l });
+  }
+
+  /* a bare "N × product" or "N product" line outside the summary also counts */
+  if (!productBlocks.length) {
+    for (var k = 0; k < rawLines.length; k += 1) {
+      var b = stripMarks(rawLines[k]);
+      if (!b || b.length < 4) continue;
+      if (/^(?:العميل|الاسم|اسم|الموبايل|الهاتف|رقم|العنوان|التاريخ|السيلر|المندوب|ملاحظات|كود|الشحن|الإجمالي|الاجمالي)/.test(b)) continue;
+      if (phonesIn(b).length) continue;
+      if (/^\d{1,4}\s*[\/\-]\s*\d{1,2}\s*[\/\-]\s*\d{2,4}/.test(b)) continue;
+      if (/^(\d{1,4})(?:\s*(?:×|x|\*)\s*|\s+)\S/.test(b) && b.length > 3) {
+        productBlocks.push({ kind: "line", text: rawLines[k] });
+      }
+    }
+  }
+
+  var seen = {};
+  productBlocks.forEach(function (block) {
+    var pieces = block.kind === "inline" ? splitTopPlus(block.text) : [block.text];
+    pieces.forEach(function (piece) {
+      var row = parseProductLine(piece);
+      if (!row) return;
+      var key = row.qty + "|" + row.name;
+      if (seen[key]) return;
+      seen[key] = true;
+      out.lines.push(row);
+    });
+  });
+
+  var phones = phonesIn(text);
+  out.phone = phones[0] || "";
+  out.phone2 = phones[1] || "";
+
+  out.customer = name;
+  out.address = address;
+  out.total = total;
+  out.code = code;
+  out.seller = seller;
+  out.delegate = delegate;
+  out.date = parseDate(text);
+  out.notes = notes;
+  out.shipping = shipping;
+
+  ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total"].forEach(function (k) {
+    out.found[k] = !!out[k];
+  });
+  out.found.lines = out.lines.length > 0;
+  out.found.notes = !!out.notes;
+  out.ok = out.found.customer || out.found.phone || out.found.address || out.found.lines;
+  return out;
+}
+
+
+/* ---------- multi-order splitting ---------- */
+var NAME_LABEL = /^(?:👤)?\s*(?:العميل|الاسم|اسم العميل|اسم)\s*[:：]/;
+
+function isDivider(line) {
+  var t = String(line).replace(/\s/g, "");
+  if (t.length < 3) return false;
+  return /^[-—–_=*#•·]+$/.test(t);
+}
+
+function looksLikeOrderHead(text) {
+  return /🛒/.test(text) || /ملخص\s*الطلب/.test(text) || /(?:^|\n)\s*الأوردر\s*[:：]/.test(text);
+}
+
+function blockHasIdentity(text) {
+  if (NAME_LABEL.test(stripMarks(text))) return true;
+  if (/👤/.test(text)) return true;
+  return phonesIn(text).length > 0;
+}
+
+function splitBlocks(raw) {
+  var text = normDigits(String(raw || "").replace(/\r/g, ""));
+  var lines = text.split("\n");
+
+  /* 1. explicit divider lines win */
+  var hasDivider = lines.some(isDivider);
+  var chunks = [];
+  if (hasDivider) {
+    var cur = [];
+    lines.forEach(function (l) {
+      if (isDivider(l)) { chunks.push(cur.join("\n")); cur = []; return; }
+      cur.push(l);
+    });
+    chunks.push(cur.join("\n"));
+  } else {
+    chunks = text.split(/\n\s*\n/);
+  }
+
+  /* 2. merge chunks that carry no name and no phone into a neighbour */
+  var kept = [];
+  chunks.forEach(function (chunk) { if (chunk.trim()) kept.push(chunk); });
+  var merged = [];
+  for (var c = 0; c < kept.length; c += 1) {
+    var chunk = kept[c];
+    if (!blockHasIdentity(chunk)) {
+      var nextHasIdentity = c + 1 < kept.length && blockHasIdentity(kept[c + 1]);
+      if (looksLikeOrderHead(chunk) && nextHasIdentity) {
+        kept[c + 1] = chunk + "\n\n" + kept[c + 1];
+        continue;
+      }
+      if (merged.length) { merged[merged.length - 1] += "\n\n" + chunk; continue; }
+      if (c + 1 < kept.length) { kept[c + 1] = chunk + "\n\n" + kept[c + 1]; continue; }
+    }
+    merged.push(chunk);
+  }
+
+  /* 3. a chunk that holds more than one name line is really several orders */
+  var out = [];
+  merged.forEach(function (chunk) {
+    var rows = chunk.split("\n");
+    var start = 0;
+    var seenName = false;
+    for (var i = 0; i < rows.length; i += 1) {
+      var isName = NAME_LABEL.test(stripMarks(rows[i]));
+      if (isName && seenName) {
+        out.push(rows.slice(start, i).join("\n"));
+        start = i;
+      }
+      if (isName) seenName = true;
+    }
+    out.push(rows.slice(start).join("\n"));
+  });
+
+  return out.map(function (b) { return b.trim(); }).filter(function (b) { return b.length > 2; });
+}
+
+function parseOrders(raw) {
+  var blocks = splitBlocks(raw);
+  var orders = [];
+  blocks.forEach(function (block) {
+    var parsed = parseOrderText(block);
+    if (parsed.ok) orders.push(parsed);
+  });
+  return orders;
+}
+
+
+
+  /* ---------- paste-to-fill ---------- */
+  var lastParsed = null;
+
+  function parsedRow(label, value, ok) {
+    return '<li class="' + (ok ? "" : "miss") + '"><span class="k">' + label + "</span><span class=\"v\">" +
+      (ok ? esc(value) : '<span class="no">—</span> مش موجود في الرسالة') + "</span></li>";
+  }
+
+  function parsedLinesText(p) {
+    return p.lines.map(function (l) { return (l.qty ? l.qty + " × " : "") + l.name; }).join(" · ");
+  }
+
+  function showParsedSingle(p) {
+    var box = $("parsedBox");
+    box.hidden = false;
+    $("pasteBody").classList.add("hasresult");
+    box.innerHTML =
+      "<h3>اللي قريته من الرسالة — أوردر واحد</h3><ul>" +
+      parsedRow("العميل", p.customer, !!p.customer) +
+      parsedRow("الموبايل", p.phone + (p.phone2 ? " / " + p.phone2 : ""), !!p.phone) +
+      parsedRow("العنوان", p.address, !!p.address) +
+      parsedRow("السطور", parsedLinesText(p), p.lines.length > 0) +
+      parsedRow("الإجمالي", p.total, !!p.total) +
+      parsedRow("التاريخ", p.date ? printDate(p.date) : "", !!p.date) +
+      parsedRow("السيلر", p.seller, !!p.seller) +
+      "</ul>" +
+      '<p class="note">البيانات اتحطت في الفورم تحت. اللي مكتوب عليه "مش موجود" اكتبه بنفسك، وراجع كل حاجة قبل الطباعة.</p>';
+  }
+
+  function showParsedMulti(list) {
+    var box = $("parsedBox");
+    box.hidden = false;
+    $("pasteBody").classList.add("hasresult");
+    var html = "<h3>هنضيف " + list.length + " أوردر للقائمة:</h3><div class=\"orders\">";
+    list.forEach(function (p, i) {
+      html += "<div>" + (i + 1) + ") " +
+        (p.code ? "كود " + esc(p.code) + " · " : "") +
+        (p.customer ? esc(p.customer) : '<span class="no">بدون اسم</span>') +
+        (p.phone ? " · " + esc(p.phone) : ' · <span class="no">بدون موبايل</span>') +
+        " · " + p.lines.length + " سطر" +
+        (p.total ? " · " + esc(p.total) : ' · <span class="no">بدون إجمالي</span>') +
+        "</div>";
+    });
+    html += '</div><div class="acts">' +
+      '<button type="button" class="btn primary" id="addParsedBtn">أضف ' + list.length + " أوردر</button>" +
+      '<button type="button" class="btn" id="cancelParsedBtn">إلغاء</button></div>';
+    box.innerHTML = html;
+    $("addParsedBtn").addEventListener("click", function () { addParsedOrders(list); });
+    $("cancelParsedBtn").addEventListener("click", function () {
+      box.hidden = true;
+      $("pasteBody").classList.remove("hasresult");
+      lastParsed = null;
+    });
+  }
+
+  function applyParsedToForm(p) {
+    ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total", "shipping"].forEach(function (k) {
+      if (p[k]) state[k] = p[k];
+    });
+    if (!state.date) state.date = todayIso();
+    if (p.lines.length) {
+      state.lines = p.lines.map(function (l) {
+        return { qty: l.qty || "", name: l.name || "", price: l.price || "", notes: l.notes || "" };
+      });
+    }
+    fillForm();
+    render();
+    save();
+  }
+
+  function addParsedOrders(list) {
+    endEdit();
+    list.forEach(function (p) {
+      var order = cloneOrder(p);
+      if (!order.date) order.date = todayIso();
+      batch.push(order);
+      selected[order.uid] = true;
+    });
+    saveBatch();
+    renderBatchList();
+    renderBatchPages();
+    setMode("batch");
+    $("parsedBox").hidden = true;
+    $("pasteBody").classList.remove("hasresult");
+    $("pasteText").value = "";
+    lastParsed = null;
+    showUndo("اتضاف " + list.length + " أوردر للقائمة", null);
+  }
+
+  $("parseBtn").addEventListener("click", function () {
+    var raw = $("pasteText").value;
+    var box = $("parsedBox");
+    if (!String(raw).trim()) {
+      box.hidden = false;
+      $("pasteBody").classList.add("hasresult");
+      box.innerHTML = '<div class="bad">الصق الرسالة الأول في الخانة.</div>';
+      return;
+    }
+    var list = parseOrders(raw);
+    lastParsed = list;
+    if (!list.length) {
+      box.hidden = false;
+      $("pasteBody").classList.add("hasresult");
+      box.innerHTML = '<div class="bad">مش قادر أقرا أوردر من الرسالة دي. مفيش حاجة اتغيرت في الفورم — اكتب البيانات بنفسك.</div>';
+      return;
+    }
+    if (list.length === 1) {
+      applyParsedToForm(list[0]);
+      showParsedSingle(list[0]);
+    } else {
+      showParsedMulti(list);
+    }
+  });
+
+  $("clearPasteBtn").addEventListener("click", function () {
+    $("pasteText").value = "";
+    $("parsedBox").hidden = true;
+    $("pasteBody").classList.remove("hasresult");
+    lastParsed = null;
+  });
+
+  $("pasteToggle").addEventListener("click", function () {
+    var body = $("pasteBody");
+    var open = body.style.display !== "none";
+    body.style.display = open ? "none" : "";
+    $("pasteToggle").textContent = open ? "افتح" : "اقفل";
+  });
+
+  /* ---------- counter ---------- */
+  function money(v) {
+    var n = Number(String(v == null ? "" : v).replace(/[^\d.]/g, ""));
+    return isFinite(n) ? n : 0;
+  }
+
+  function fmtNum(n) {
+    return Number(n || 0).toLocaleString("en-US");
+  }
+
+  function ordersOfToday() {
+    var t = todayIso();
+    return batch.concat(archive).filter(function (order) { return order.date === t; });
+  }
+
+  function renderCounter() {
+    var box = $("batchCounter");
+    if (!box) return;
+    var t = todayIso();
+    var today = ordersOfToday();
+    var todayTotal = today.reduce(function (sum, order) { return sum + money(order.total); }, 0);
+    var listTotal = batch.reduce(function (sum, order) { return sum + money(order.total); }, 0);
+    box.innerHTML =
+      "<span>النهاردة (" + esc(printDate(t)) + "): <b>" + today.length + "</b> أوردر · إجمالي <b>" + fmtNum(todayTotal) + "</b></span>" +
+      "<span class=\"sub\">في القائمة: " + batch.length + " أوردر · " + fmtNum(listTotal) + " · الأرشيف: " + archive.length + "</span>";
+  }
+
+  /* ---------- daily summary sheet ---------- */
+  function renderSummary() {
+    var t = todayIso();
+    var list = ordersOfToday().slice().sort(function (a, b) {
+      return String(a.code || "").localeCompare(String(b.code || ""), "ar", { numeric: true });
+    });
+    var grand = list.reduce(function (sum, order) { return sum + money(order.total); }, 0);
+    var rows = list.map(function (order, index) {
+      var items = (order.lines || []).filter(function (l) { return l.qty || l.name; })
+        .map(function (l) { return (l.qty ? l.qty + " × " : "") + l.name; }).join(" · ");
+      return "<tr><td>" + (index + 1) + "</td><td>" + esc(order.code || "-") + "</td>" +
+        "<td class=\"name\">" + esc(order.customer || "-") + "</td>" +
+        "<td dir=\"ltr\">" + esc(order.phone || "-") + "</td>" +
+        "<td class=\"name\">" + esc(items || "-") + "</td>" +
+        "<td>" + esc(order.total || "-") + "</td></tr>";
+    }).join("");
+    $("summaryWrap").innerHTML =
+      '<div class="summary-page">' +
+        '<div class="shead"><div class="n">' + esc(BRAND.name) + "</div><div class=\"s\">" + esc(BRAND.sub) + "</div></div>" +
+        '<h1>ملخص أوردرات يوم <span dir="ltr" style="unicode-bidi:isolate">' + esc(printDate(t)) + "</span></h1>" +
+        (list.length
+          ? "<table><thead><tr><th>#</th><th>الكود</th><th>العميل</th><th>الموبايل</th><th>الأوردر</th><th>الإجمالي</th></tr></thead><tbody>" +
+            rows + "</tbody></table>" +
+            '<div class="grand"><span>عدد الأوردرات: ' + list.length + "</span><span>الإجمالي العام: " + fmtNum(grand) + " جنيه</span></div>"
+          : '<p style="text-align:center;font-size:12pt">مفيش أوردرات بتاريخ النهاردة.</p>') +
+        '<div class="foot"><span>توقيع المستلم: ...............................</span><span dir="ltr" style="unicode-bidi:isolate">' + esc(printDate(t)) + "</span></div>" +
+      "</div>";
+  }
+
+  $("summaryBtn").addEventListener("click", function () {
+    renderSummary();
+    document.body.classList.add("summary");
+    window.print();
+  });
+
+  /* ---------- export / import ---------- */
+  var CSV_HEAD = ["كود", "التاريخ", "العميل", "الموبايل", "موبايل 2", "العنوان", "السطور", "عدد السطور", "الشحن", "الإجمالي", "السيلر", "المندوب"];
+
+  function csvCell(value) {
+    return '"' + String(value == null ? "" : value).replace(/\r?\n/g, " ").replace(/"/g, '""') + '"';
+  }
+
+  function orderItemsText(order) {
+    return (order.lines || []).filter(function (l) { return l.qty || l.name; })
+      .map(function (l) { return (l.qty ? l.qty + " × " : "") + l.name; }).join(" | ");
+  }
+
+  $("exportBtn").addEventListener("click", function () {
+    if (!batch.length) { showUndo("مفيش أوردرات في القائمة تتصدر", null); return; }
+    var rows = [CSV_HEAD.map(csvCell).join(",")];
+    batch.forEach(function (order) {
+      rows.push([
+        order.code, order.date, order.customer, order.phone, order.phone2, order.address,
+        orderItemsText(order),
+        (order.lines || []).filter(function (l) { return l.qty || l.name; }).length,
+        order.shipping || "", order.total, order.seller, order.delegate
+      ].map(csvCell).join(","));
+    });
+    var blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "اوردرات-" + todayIso() + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(link.href); if (link.parentNode) link.parentNode.removeChild(link); }, 1500);
+    showUndo("اتنزل ملف فيه " + batch.length + " أوردر", null);
+  });
+
+  function parseCsv(text) {
+    var rows = [], row = [], cell = "", quoted = false;
+    var src = String(text).replace(/^\ufeff/, "");
+    for (var i = 0; i < src.length; i += 1) {
+      var ch = src[i];
+      if (quoted) {
+        if (ch === '"') {
+          if (src[i + 1] === '"') { cell += '"'; i += 1; }
+          else quoted = false;
+        } else cell += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch === "\r") { /* skip */ }
+      else cell += ch;
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim(); }); });
+  }
+
+  $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+
+  $("importFile").addEventListener("change", function () {
+    var input = this;
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var rows = parseCsv(reader.result);
+      input.value = "";
+      if (rows.length < 2) { showUndo("الملف فاضي أو مش ملف CSV", null); return; }
+      var head = rows[0].map(function (h) { return String(h).trim(); });
+      var idx = {};
+      CSV_HEAD.forEach(function (h) { idx[h] = head.indexOf(h); });
+      if (idx["كود"] < 0 && idx["العميل"] < 0 && idx["الإجمالي"] < 0) {
+        showUndo("مش عارف أقرا الملف ده — استخدم الملف اللي طالع من زرار تصدير", null);
+        return;
+      }
+      var added = 0;
+      rows.slice(1).forEach(function (r) {
+        function get(h) {
+          var i = idx[h];
+          return i >= 0 && r[i] != null ? String(r[i]).trim() : "";
+        }
+        var order = blankOrder();
+        order.code = get("كود");
+        order.date = get("التاريخ");
+        order.customer = get("العميل");
+        order.phone = get("الموبايل");
+        order.phone2 = get("موبايل 2");
+        order.address = get("العنوان");
+        order.shipping = get("الشحن");
+        order.total = get("الإجمالي");
+        order.seller = get("السيلر");
+        order.delegate = get("المندوب");
+        var items = get("السطور").split("|").map(function (x) { return x.trim(); }).filter(Boolean);
+        var parsedLines = items.map(function (x) { return parseProductLine(x); }).filter(Boolean);
+        order.lines = parsedLines.length ? parsedLines : [{ qty: "", name: "", price: "", notes: "" }];
+        if (!order.date) order.date = todayIso();
+        if (!order.customer && !order.code && !order.total) return;
+        batch.push(order);
+        selected[order.uid] = true;
+        added += 1;
+      });
+      if (!added) { showUndo("مفيش أوردرات في الملف", null); return; }
+      saveBatch();
+      renderBatchList();
+      renderBatchPages();
+      setMode("batch");
+      showUndo("اتضاف " + added + " أوردر من الملف", null);
+    };
+    reader.readAsText(file, "utf-8");
+  });
 
   /* ---------- boot ---------- */
   var restored = load();

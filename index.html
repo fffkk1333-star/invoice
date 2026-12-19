@@ -454,6 +454,10 @@
     .clog .stable td, .clog .stable th { font-size: 11px; padding: 5px 2px; }
     .clog .stable th:nth-child(1), .clog .stable td:nth-child(1) { display: none; }
     .csellers .actor input { width: 110px; }
+    .cdates { width: 100%; }
+    .cdates input { flex: 1 1 auto; min-width: 0; }
+    .stable button.mini { padding: 4px 6px; font-size: 10.5px; margin: 0 1px; }
+    #sendText { min-height: 240px; font-size: 12.5px; }
     .ctable button.paidbtn { font-size: 10.5px; padding: 4px 7px; }
     .stable { font-size: 12px; }
     .stable th, .stable td { padding: 6px 3px; }
@@ -489,6 +493,31 @@
     padding: 7px 10px; font: 600 13px/1.2 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif; min-height: 34px; max-width: 200px;
   }
   .crange { font-size: 12.5px; color: var(--ink2); }
+  .cdates { display: inline-flex; align-items: center; gap: 6px; }
+  .cdates label { font-size: 12px; color: var(--ink2); display: inline-flex; align-items: center; gap: 4px; }
+  .cdates input {
+    border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px;
+    padding: 6px 8px; font: 600 12.5px/1.2 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif; min-height: 34px;
+  }
+  .chint { margin: -4px 0 10px; }
+  .sendwrap {
+    position: fixed; inset: 0; background: rgba(20,16,16,.45); display: flex; align-items: center;
+    justify-content: center; padding: 18px; z-index: 60;
+  }
+  .sendwrap[hidden] { display: none; }
+  .sendbox {
+    background: #fff; border-radius: 12px; padding: 16px; width: min(560px, 100%); max-height: 86vh;
+    display: flex; flex-direction: column; gap: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.25);
+  }
+  .sendhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sendhead strong { font-size: 15px; }
+  #sendText {
+    width: 100%; min-height: 300px; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; font: 500 13px/1.6 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif; color: var(--ink);
+    background: #fcfbfb; direction: rtl; text-align: right;
+  }
+  .sendacts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sendhint { font-size: 12.5px; color: var(--teal); }
   .ctable .w-st { width: 86px; }
   .ctable .w-paid { width: 86px; }
   .ctable td.st { text-align: center; }
@@ -570,7 +599,7 @@
   @page { size: A4 portrait; margin: 0; }
   @media print {
     html, body { background: #fff; }
-    .topbar, .form, .preview .caption, .tabs, .batchlist, .commlist, .editbar, .confirmbar, .undobar, .pastebar, .counter { display: none !important; }
+    .topbar, .form, .preview .caption, .tabs, .batchlist, .commlist, .editbar, .confirmbar, .undobar, .pastebar, .counter, .sendwrap { display: none !important; }
     body.comm:not(.batch) #batchPreview { display: block !important; }
     body.summary main > section:not(#summaryWrap) { display: none !important; }
     body.summary #summaryWrap { display: block !important; }
@@ -745,17 +774,25 @@
     <p class="note">الفترة واسم السيلز بيفلتروا الجدول والإجمالي مع بعض. «اتدفعت» بتعلّم كل عمولة اتقبضت، وتحت الجدول بتشوف اللي لسه. السطور اللي فيها ⚠ محتاجة مراجعة: خصم من غير سبب مكتوب، أو عمولة متعدلة بإيدك. «ملخص السيلز» بيطلع ورقة فيها كل سيلز وعدد أوردراته وعمولته.</p>
 
     <div class="btools">
-      <input type="search" class="search" id="commSearch" placeholder="ابحث بالكود أو اسم العميل أو الموبايل">
+      <input type="search" class="search" id="commSearch" placeholder="ابحث بالموبايل أو الكود أو اسم العميل أو السيلز">
+      <button type="button" class="btn" id="commExport">تصدير العمولات (CSV)</button>
     </div>
+    <p class="note chint">البحث بيدور في كل الأوردرات مهما كانت الفترة. التصدير بينزل اللي ظاهر بس — اختار السيلز من الفلتر لو عايز سيلز واحدة. الأسبوع من الجمعة للجمعة اللي بعدها: أوردر يوم الجمعة بيروح للأسبوع اللي بيبدأ فيه.</p>
 
     <div class="cfilters">
       <div class="cchips" id="commPeriod">
-        <button type="button" class="chip on" data-period="all">الكل</button>
-        <button type="button" class="chip" data-period="today">النهاردة</button>
         <button type="button" class="chip" data-period="week">الأسبوع</button>
+        <button type="button" class="chip" data-period="prevweek">الأسبوع اللي فات</button>
+        <button type="button" class="chip" data-period="prev2week">اللي قبله</button>
+        <button type="button" class="chip" data-period="today">النهاردة</button>
         <button type="button" class="chip" data-period="month">الشهر</button>
+        <button type="button" class="chip" data-period="all">الكل</button>
       </div>
       <select id="commSeller" aria-label="السيلز"><option value="">كل السيلز</option></select>
+      <span class="cdates">
+        <label>من <input type="date" id="commFrom" dir="ltr"></label>
+        <label>لـ <input type="date" id="commTo" dir="ltr"></label>
+      </span>
       <button type="button" class="chip rev" id="commRevChip" aria-pressed="false" title="سطور محتاجة مراجعة: خصم من غير سبب أو عمولة بإيدك">محتاج مراجعة <b id="commRevCount">0</b></button>
       <span class="crange" id="commRange"></span>
     </div>
@@ -804,6 +841,19 @@
         <thead><tr><th>الوقت</th><th>الكود</th><th>العميل</th><th>السيلز</th><th>الحقل</th><th>من</th><th>لـ</th><th>مين</th></tr></thead>
         <tbody id="clogBody"></tbody>
       </table>
+    </div>
+
+    <div class="sendwrap" id="sendPanel" hidden>
+      <div class="sendbox">
+        <div class="sendhead"><strong>كشف <span id="sendName"></span></strong>
+          <button type="button" class="btn ghost" id="sendClose">اقفل</button>
+        </div>
+        <textarea id="sendText" readonly spellcheck="false"></textarea>
+        <div class="sendacts">
+          <button type="button" class="btn primary" id="sendCopy">انسخ الكشف</button>
+          <span id="sendHint" class="sendhint"></span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1360,6 +1410,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderComm();
   });
 
+  function customFromInputs() {
+    commPeriod = "custom";
+    saveCommFilters();
+    renderComm();
+  }
+
+  $("commFrom").addEventListener("change", function () {
+    commFrom = this.value || "";
+    customFromInputs();
+  });
+
+  $("commTo").addEventListener("change", function () {
+    commTo = this.value || "";
+    customFromInputs();
+  });
+
   $("commSeller").addEventListener("change", function () {
     commSeller = this.value;
     saveCommFilters();
@@ -1377,6 +1443,46 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderSellerSheet();
     document.body.classList.add("ssum");
     window.print();
+  });
+
+  $("commExport").addEventListener("click", function () {
+    var list = commOrders();
+    if (!list.length) { showUndo("مفيش أوردرات في الفترة دي تتصدر", null); return; }
+    var head = ["الكود", "التاريخ", "العميل", "الموبايل", "الطلب", "الإجمالي", "السيلز",
+      "الخصم", "خطأ حساب", "العمولة", "الحالة", "اتدفعت", "ملاحظات"];
+    var rows = [head.map(csvCell).join(",")];
+    list.forEach(function (o) {
+      var info = commissionFor(o);
+      rows.push([
+        o.code, printDate(o.date), o.customer, o.phone, orderParts(o), o.total, sellerName(o),
+        o.discount || "", o.calcError || "", isVoid(o) ? "" : info.value, statusLabel(o),
+        o.paid ? printDate(o.paid) : "", o.notes || ""
+      ].map(csvCell).join(","));
+    });
+    var blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "عمولات-" + (commSeller ? commSeller + "-" : "") + todayIso() + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(link.href); if (link.parentNode) link.parentNode.removeChild(link); }, 1500);
+    showUndo("اتنزل ملف فيه " + list.length + " أوردر" + (commSeller ? " لـ " + commSeller : ""), null);
+  });
+
+  $("sendClose").addEventListener("click", function () { $("sendPanel").hidden = true; });
+
+  $("sendCopy").addEventListener("click", function () {
+    var box = $("sendText");
+    box.focus();
+    box.select();
+    var done = function () { $("sendHint").textContent = "اتنسخ — الصقه في واتساب على طول"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () {
+        try { document.execCommand("copy"); done(); } catch (e) { $("sendHint").textContent = "دوس جوه النص وانسخه بالإيد"; }
+      });
+    } else {
+      try { document.execCommand("copy"); done(); } catch (e) { $("sendHint").textContent = "دوس جوه النص وانسخه بالإيد"; }
+    }
   });
 
   $("sellerSumCsv").addEventListener("click", function () {
@@ -1429,6 +1535,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderSellerStatement(stmtBtn.getAttribute("data-sstmt"));
       document.body.classList.add("ssum");
       window.print();
+      return;
+    }
+    var sendBtn = event.target.closest ? event.target.closest("[data-ssend]") : null;
+    if (sendBtn) {
+      var sendName = sendBtn.getAttribute("data-ssend");
+      $("sendName").textContent = sendName;
+      $("sendText").value = sellerStatementText(sendName);
+      $("sendHint").textContent = "";
+      $("sendPanel").hidden = false;
+      $("sendText").focus();
+      $("sendText").select();
       return;
     }
     var bulkBtn = event.target.closest ? event.target.closest("[data-spaid]") : null;
@@ -1715,10 +1832,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var archiveFilter = "";
   var commFilter = "";
   var commShown = [];
-  var commPeriod = "all";     // all | today | week | month
+  var commPeriod = "week";    // week | prevweek | prev2week | today | month | all | custom
   var commSeller = "";
   var commRevOnly = false;
-  var COMMF_KEY = "invoice.commfilters.v1";
+  var commFrom = "";
+  var commTo = "";
+  var COMMF_KEY = "invoice.commfilters.v2";
   var editReturn = null;
   var batchView = "list";
   var printSet = null;        // orders being printed, null = all
@@ -1920,14 +2039,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!raw) return;
       var data = JSON.parse(raw);
       if (!data || typeof data !== "object") return;
-      if (data.period === "all" || data.period === "today" || data.period === "week" || data.period === "month") commPeriod = data.period;
+      var okPeriods = { week: 1, prevweek: 1, prev2week: 1, today: 1, month: 1, all: 1, custom: 1 };
+      if (data.period && okPeriods[data.period]) commPeriod = data.period;
       if (data.seller != null) commSeller = String(data.seller);
+      if (data.from) commFrom = String(data.from);
+      if (data.to) commTo = String(data.to);
       commRevOnly = !!data.rev;
     } catch (e) { /* ignore */ }
   }
 
   function saveCommFilters() {
-    try { localStorage.setItem(COMMF_KEY, JSON.stringify({ period: commPeriod, seller: commSeller, rev: commRevOnly })); } catch (e) { /* ignore */ }
+    try {
+      localStorage.setItem(COMMF_KEY, JSON.stringify({
+        period: commPeriod, seller: commSeller, rev: commRevOnly, from: commFrom, to: commTo
+      }));
+    } catch (e) { /* ignore */ }
   }
 
   function isoOfDate(d) {
@@ -1936,17 +2062,46 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return d.getFullYear() + "-" + m + "-" + dd;
   }
 
+  /* الأسبوع من الجمعة للخميس — بيقفل يوم الجمعة */
+  var WEEKDAYS = ["الأحد", "الاتنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+  function weekdayOf(iso) {
+    var parts = String(iso || "").split("-");
+    if (parts.length !== 3) return "";
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (isNaN(d.getTime())) return "";
+    return WEEKDAYS[d.getDay()] || "";
+  }
+
+  function weekRange(offset) {
+    var now = new Date();
+    var base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var back = (base.getDay() - 5 + 7) % 7;      /* الجمعة = 5 */
+    var start = new Date(base);
+    start.setDate(start.getDate() - back + (offset || 0) * 7);
+    var end = new Date(start);
+    end.setDate(end.getDate() + 7);              /* الجمعة اللي بعدها = بداية الأسبوع اللي بعده */
+    return { from: isoOfDate(start), to: isoOfDate(end), exclusive: true };
+  }
+
   function commRange() {
     if (commPeriod === "all") return null;
-    var now = new Date();
-    var from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (commPeriod === "week") {
-      var back = (now.getDay() + 1) % 7;   /* الأسبوع يبدأ السبت */
-      from.setDate(from.getDate() - back);
-    } else if (commPeriod === "month") {
-      from = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (commPeriod === "week") return weekRange(0);
+    if (commPeriod === "prevweek") return weekRange(-1);
+    if (commPeriod === "prev2week") return weekRange(-2);
+    if (commPeriod === "today") {
+      var t = todayIso();
+      return { from: t, to: t };
     }
-    return { from: isoOfDate(from), to: isoOfDate(now) };
+    if (commPeriod === "month") {
+      var now = new Date();
+      return { from: isoOfDate(new Date(now.getFullYear(), now.getMonth(), 1)), to: isoOfDate(now) };
+    }
+    if (commPeriod === "custom") {
+      if (!commFrom && !commTo) return null;
+      return { from: commFrom || "0000-01-01", to: commTo || "9999-12-31" };
+    }
+    return null;
   }
 
   function inCommPeriod(order) {
@@ -1954,7 +2109,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!range) return true;
     var day = String((order && order.date) || "").slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
-    return day >= range.from && day <= range.to;
+    if (day < range.from) return false;
+    if (range.exclusive ? day >= range.to : day > range.to) return false;
+    return true;
   }
 
   var ACTOR_KEY = "invoice.actor.v1";
@@ -2009,11 +2166,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return String((order && order.seller) || "").trim();
   }
 
+  function commMatch(order) {
+    var q = norm(commFilter);
+    if (!q) return true;
+    var hay = norm([
+      order.code, order.customer, order.phone, order.phone2, order.address,
+      order.seller, statusLabel(order)
+    ].join(" "));
+    return hay.indexOf(q) >= 0;
+  }
+
   function commBase() {
+    var searching = !!norm(commFilter);
     return batch.filter(function (order) {
-      if (!matchOrder(order, commFilter)) return false;
+      if (!commMatch(order)) return false;
       if (commSeller && sellerName(order) !== commSeller) return false;
-      if (!inCommPeriod(order)) return false;
+      if (!searching && !inCommPeriod(order)) return false;   /* البحث بيدور في كل الفترات */
       return true;
     });
   }
@@ -2027,8 +2195,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function periodLabel() {
     var range = commRange();
     if (!range) return "كل الفترات";
-    var names = { today: "النهاردة", week: "الأسبوع", month: "الشهر" };
-    return names[commPeriod] + " (" + printDate(range.from) + " — " + printDate(range.to) + ")";
+    if (commPeriod === "today") return "النهاردة (" + printDate(range.from) + ")";
+    if (commPeriod === "month") return "الشهر (" + printDate(range.from) + " — " + printDate(range.to) + ")";
+    if (commPeriod === "custom") {
+      if (commFrom && commTo) return "من " + printDate(commFrom) + " لـ " + printDate(commTo);
+      if (commFrom) return "من " + printDate(commFrom) + " لحد النهاردة";
+      return "لحد " + printDate(commTo);
+    }
+    var names = { week: "الأسبوع", prevweek: "الأسبوع اللي فات", prev2week: "اللي قبله" };
+    return names[commPeriod] + ": من " + weekdayOf(range.from) + " " + printDate(range.from) +
+      " لـ " + weekdayOf(range.to) + " " + printDate(range.to);
   }
 
   function renderCommFilters() {
@@ -2059,8 +2235,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       rev.classList.toggle("on", commRevOnly);
       rev.setAttribute("aria-pressed", commRevOnly ? "true" : "false");
     }
+    var fromBox = $("commFrom");
+    if (fromBox && document.activeElement !== fromBox) fromBox.value = commFrom || "";
+    var toBox = $("commTo");
+    if (toBox && document.activeElement !== toBox) toBox.value = commTo || "";
     var range = $("commRange");
-    if (range) range.textContent = periodLabel();
+    if (range) {
+      range.textContent = periodLabel() + (norm(commFilter) ? " · البحث في كل الفترات" : "");
+    }
   }
 
   function renderSellerSum() {
@@ -2086,6 +2268,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           return '<tr><td class="nm">' + esc(r.name) + "</td><td>" + r.count + "</td><td>" + fmtNum(r.comm) +
             "</td><td>" + fmtNum(r.paid) + "</td><td>" + fmtNum(r.due) + "</td>" +
             '<td class="sacts"><button type="button" class="mini" data-sstmt="' + esc(r.name) + '" title="كشف عمولة ' + esc(r.name) + ' للطباعة">كشف</button>' +
+            '<button type="button" class="mini" data-ssend="' + esc(r.name) + '" title="كشف جاهز للنسخ على واتساب">ابعت</button>' +
             '<button type="button" class="mini' + (r.open ? " pay" : "") + '" data-spaid="' + esc(r.name) + '" title="علّم كل أوردرات ' + esc(r.name) + ' مدفوعة"' +
               (r.open ? "" : " disabled") + ">✓ الكل</button></td></tr>";
         }).join("")
@@ -2136,6 +2319,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             "<td>" + esc(fieldValueText(r.entry.f, r.entry.to)) + "</td><td>" + esc(r.entry.by || "—") + "</td></tr>";
         }).join("")
       : '<tr><td colspan="8" class="empty">مافيش تعديلات مسجلة لحد الآن. أي تغيير في الخصم أو العمولة أو الحالة بيتسجل هنا لوحده.</td></tr>';
+  }
+
+  function sellerStatementText(name) {
+    var list = commOrders().filter(function (o) { return (sellerName(o) || "بدون سيلز") === name; });
+    var comm = 0, paid = 0, due = 0, liveCount = 0;
+    var lines = ["كشف عمولة " + name, periodLabel(), ""];
+    list.forEach(function (o) {
+      var info = commissionFor(o);
+      var voided = isVoid(o);
+      if (!voided) {
+        liveCount += 1;
+        comm += info.value;
+        if (o.paid) paid += info.value; else due += info.value;
+      }
+      var bits = [o.code || "-", printDate(o.date), o.customer || "-", orderParts(o) || "-", "الإجمالي " + (o.total || "-")];
+      if (numOf(o.discount)) bits.push("خصم " + fmtNum(numOf(o.discount)));
+      if (voided) {
+        bits.push(statusLabel(o) + " — مش محسوب");
+      } else {
+        bits.push("عمولة " + fmtNum(info.value));
+        bits.push(o.paid ? "اتدفعت" : "لسه");
+      }
+      lines.push("- " + bits.join(" · "));
+    });
+    lines.push("");
+    lines.push("عدد الأوردرات: " + liveCount);
+    lines.push("العمولة: " + fmtNum(comm) + " جنيه");
+    lines.push("اتدفع: " + fmtNum(paid) + " · لسه: " + fmtNum(due));
+    lines.push("");
+    lines.push(BRAND.name + " — " + BRAND.sub);
+    return lines.join("\n");
   }
 
   function renderSellerStatement(name) {

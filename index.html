@@ -353,9 +353,17 @@
   body.comm #commPanel { display: block; }
   body.comm #formPanel, body.comm #previewSingle, body.comm #batchPanel,
   body.comm #batchPreview, body.comm #archivePanel { display: none; }
-  @media (min-width: 1100px) { body.comm main { grid-template-columns: minmax(0, 940px); justify-content: center; } }
-  .commcard { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .ctable { width: 100%; border-collapse: collapse; font-size: 14px; }
+  @media (min-width: 1101px) { body.comm main { grid-template-columns: minmax(0, 1180px); justify-content: center; } }
+  .commcard { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  .ctable { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+  .ctable .w-code { width: 60px; }
+  .ctable .w-nm { width: 150px; }
+  .ctable .w-ph { width: 110px; }
+  .ctable .w-parts { width: 200px; }
+  .ctable .w-tot { width: 84px; }
+  .ctable .w-sell { width: 110px; }
+  .ctable .w-num { width: 90px; }
+  .ctable .w-act { width: 44px; }
   .ctable th {
     background: #faf9f9; color: var(--ink2); font-weight: 600; font-size: 12.5px;
     text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap;
@@ -363,14 +371,27 @@
   .ctable td { padding: 7px 10px; border-bottom: 1px solid #f1efef; vertical-align: middle; }
   .ctable tr:last-child td { border-bottom: 0; }
   .ctable tr:hover td { background: #fbfafa; }
+  .ctable td { padding: 7px 6px; }
   .ctable td.c { font-weight: 700; font-size: 15px; white-space: nowrap; }
-  .ctable td.nm { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  .ctable .sellmini { display: none; }
+  .ctable td.ph { color: var(--ink2); font-size: 13px; white-space: nowrap; text-align: center; }
+  .ctable td.tot { font-weight: 700; font-size: 14px; white-space: nowrap; text-align: center; }
+  .ctable td.nm { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
   .ctable td.nm:hover { color: var(--teal); }
   .ctable td.parts { color: var(--ink); font-size: 13px; max-width: 260px; }
-  .ctable td.sell { color: var(--ink2); font-size: 13px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctable td.sell { color: var(--ink2); font-size: 13px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctable td.parts { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctable td.note { min-width: 0; }
+  .ctable input.notein {
+    width: 100%; min-width: 150px; padding: 6px 8px; min-height: 34px;
+    font: 500 13px/1.2 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif;
+    border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink);
+  }
+  .ctable input.notein:focus { outline: 2px solid #cfc7c9; outline-offset: 1px; }
+  .ctable input.notein::placeholder { color: #b8b4b4; font-size: 12px; }
   .ctable td.num { text-align: center; white-space: nowrap; }
   .ctable input.cell {
-    width: 86px; padding: 6px; text-align: center; min-height: 34px;
+    width: 78px; padding: 6px; text-align: center; min-height: 34px;
     font: 600 14px/1 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif;
     border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink);
   }
@@ -392,16 +413,18 @@
   .ctotals .big { display: flex; align-items: baseline; gap: 10px; font-size: 15px; }
   .ctotals .big b { font-size: 26px; font-weight: 700; letter-spacing: .5px; }
   .ctotals .cmeta { font-size: 13px; color: var(--ink2); }
-  @media (max-width: 700px) {
+  @media (max-width: 1100px) {
     .ctable { display: block; font-size: 13px; }
     .ctable thead { display: none; }
+    .ctable colgroup { display: none; }
     .ctable tbody { display: block; }
     .ctable tr {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto auto;
       grid-template-areas:
-        "code name sell reset"
-        "parts parts disc comm";
+        "code name phone reset"
+        "parts parts tot tot"
+        "note note disc comm";
       gap: 5px 8px;
       padding: 9px 10px;
       border-bottom: 1px solid #f1efef;
@@ -410,10 +433,17 @@
     .ctable tr:hover td { background: transparent; }
     .ctable td { display: block; border: 0; padding: 0; }
     .ctable td.c { grid-area: code; font-size: 14px; }
-    .ctable td.nm { grid-area: name; max-width: none; font-size: 13.5px; }
-    .ctable td.sell { grid-area: sell; max-width: 78px; font-size: 11px; }
+    .ctable td.nm { grid-area: name; max-width: none; font-size: 13.5px; white-space: normal; }
+    .ctable .sellmini { display: block; font-size: 11px; color: var(--ink2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ctable td.ph { grid-area: phone; font-size: 12px; }
+    .ctable td.tot { grid-area: tot; text-align: left; font-size: 14px; }
+    .ctable td.tot::before { content: "الإجمالي"; display: block; font-size: 10px; color: var(--ink2); font-weight: 400; margin-bottom: 1px; }
+    .ctable td.sell { display: none; }
     .ctable td.act { grid-area: reset; width: auto; text-align: left; }
     .ctable td.parts { grid-area: parts; max-width: none; font-size: 11.5px; color: var(--ink2); }
+    .ctable td.note { grid-area: note; min-width: 0; }
+    .ctable input.notein { min-width: 0; font-size: 12px; min-height: 30px; }
+    .ctable input.notein::placeholder { font-size: 11px; }
     .ctable td.disc { grid-area: disc; }
     .ctable td.comm { grid-area: comm; }
     .ctable td.disc::before, .ctable td.comm::before {
@@ -616,7 +646,7 @@
 
   <section class="commlist" id="commPanel">
     <h2>العمولات</h2>
-    <p class="note">كل أوردر في سطر: الكود والعميل والطلب واسم السيلز، وفي آخر السطر الخصم والعمولة — تتعدل من هنا على طول — التعديل بيمشي على نفس الأوردر في القائمة والطباعة وملف الـ CSV. العمولة بتتحسب لوحدها: كرسي 25 · ترابيزة 50 · طقم 150 · الشلت صفر، ناقص الخصم وخطأ الحساب. لو كتبت العمولة بإيدك بتفضل زي ما كتبتها، و↺ بيرجّعها للحساب التلقائي.</p>
+    <p class="note">كل أوردر في سطر: الكود والعميل والطلب واسم السيلز، وخانة سبب الخصم / ملاحظات، وفي آخر السطر الخصم والعمولة — تتعدل من هنا على طول — التعديل بيمشي على نفس الأوردر في القائمة والطباعة وملف الـ CSV. العمولة بتتحسب لوحدها: كرسي 25 · ترابيزة 50 · طقم 150 · الشلت صفر، ناقص الخصم وخطأ الحساب. لو كتبت العمولة بإيدك بتفضل زي ما كتبتها، و↺ بيرجّعها للحساب التلقائي.</p>
 
     <div class="btools">
       <input type="search" class="search" id="commSearch" placeholder="ابحث بالكود أو اسم العميل أو الموبايل">
@@ -624,8 +654,11 @@
 
     <div class="commcard">
       <table class="ctable">
+        <colgroup>
+          <col class="w-code"><col class="w-nm"><col class="w-ph"><col class="w-parts"><col class="w-tot"><col class="w-sell"><col class="w-note"><col class="w-num"><col class="w-num"><col class="w-act">
+        </colgroup>
         <thead>
-          <tr><th>الكود</th><th>العميل</th><th>الطلب</th><th>اسم السيلز</th><th>الخصم</th><th>العمولة</th><th></th></tr>
+          <tr><th>الكود</th><th>العميل</th><th>الموبايل</th><th>الطلب</th><th>الإجمالي</th><th>اسم السيلز</th><th>سبب الخصم / ملاحظات</th><th>الخصم</th><th>العمولة</th><th></th></tr>
         </thead>
         <tbody id="commBody"></tbody>
       </table>
@@ -925,6 +958,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var state = {
     code: "", customer: "", date: "", address: "", phone: "", phone2: "",
     delegate: "", seller: "", total: "",
+    discount: "", calcError: "", commission: "", commissionManual: false, notes: "",
     lines: [{ qty: "", name: "", price: "", notes: "" },
             { qty: "", name: "", price: "", notes: "" },
             { qty: "", name: "", price: "", notes: "" }]
@@ -947,7 +981,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!raw) return false;
       var data = JSON.parse(raw);
       if (!data || typeof data !== "object") return false;
-      ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total", "discount", "calcError", "commission"].forEach(function (k) {
+      ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total", "discount", "calcError", "commission", "notes"].forEach(function (k) {
         if (typeof data[k] === "string") state[k] = data[k];
       });
       if (typeof data.commissionManual === "boolean") state.commissionManual = data.commissionManual;
@@ -1143,11 +1177,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $("commPanel").addEventListener("input", function (event) {
     var el = event.target;
     if (!el.dataset) return;
-    var uid = el.dataset.cdisc || el.dataset.ccomm;
+    var uid = el.dataset.cdisc || el.dataset.ccomm || el.dataset.cnote;
     if (!uid) return;
     var index = indexOfUid(uid);
     if (index < 0) return;
     var order = batch[index];
+    if (el.dataset.cnote) {
+      order.notes = el.value;
+      saveBatch();
+      return;
+    }
     if (el.dataset.cdisc) {
       order.discount = el.value;
     } else {
@@ -1426,7 +1465,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return {
       code: "", customer: "", date: "", address: "", phone: "", phone2: "",
       delegate: "", seller: "", total: "", shipping: "",
-      discount: "", calcError: "", commission: "", commissionManual: false,
+      discount: "", calcError: "", commission: "", commissionManual: false, notes: "",
       lines: [{ qty: "", name: "", price: "", notes: "" }]
     };
   }
@@ -1435,7 +1474,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var out = blankOrder();
     out.uid = order && order.uid ? String(order.uid) : newUid();
     if (order && order.archivedAt) out.archivedAt = String(order.archivedAt);
-    ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total", "shipping", "discount", "calcError", "commission"].forEach(function (k) {
+    ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total", "shipping", "discount", "calcError", "commission", "notes"].forEach(function (k) {
       out[k] = order && order[k] != null ? String(order[k]) : "";
     });
     out.commissionManual = !!(order && order.commissionManual);
@@ -1452,9 +1491,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function applyOrder(order) {
     var copy = cloneOrder(order);
-    ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total"].forEach(function (k) {
+    ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total",
+     "discount", "calcError", "commission", "notes"].forEach(function (k) {
       state[k] = copy[k];
     });
+    state.commissionManual = copy.commissionManual;
     state.lines = copy.lines;
   }
 
@@ -1707,9 +1748,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (info.manual) tr.className = "manualrow";
       tr.innerHTML =
         '<td class="c">' + esc(order.code || "—") + "</td>" +
-        '<td class="nm" data-cedit="' + order.uid + '" title="افتح الأوردر للتعديل">' + esc(order.customer || "—") + "</td>" +
+        '<td class="nm" data-cedit="' + order.uid + '" title="افتح الأوردر للتعديل">' + esc(order.customer || "—") +
+          '<span class="sellmini">' + esc(order.seller || "") + "</span></td>" +
+        '<td class="ph" dir="ltr">' + esc(order.phone || "—") + "</td>" +
         '<td class="parts">' + esc(orderParts(order) || "—") + "</td>" +
+        '<td class="tot">' + esc(order.total || "—") + "</td>" +
         '<td class="sell">' + esc(order.seller || "—") + "</td>" +
+        '<td class="note"><input class="notein" data-cnote="' + order.uid + '" value="' + esc(order.notes || "") + '" placeholder="سبب الخصم / ملاحظات"></td>' +
         '<td class="num disc"><input class="cell" data-cdisc="' + order.uid + '" inputmode="decimal" dir="ltr" value="' + esc(order.discount || "") + '" placeholder="0">' +
           (info.error ? '<span class="errtag" data-cerr="' + order.uid + '">خطأ −' + fmtNum(info.error) + "</span>" : "") +
         "</td>" +
@@ -2445,7 +2490,7 @@ function parseOrders(raw) {
   });
 
   /* ---------- export / import ---------- */
-  var CSV_HEAD = ["كود", "التاريخ", "العميل", "الموبايل", "موبايل 2", "العنوان", "السطور", "عدد السطور", "الشحن", "الإجمالي", "الخصم", "خطأ حساب", "العمولة", "السيلر", "المندوب"];
+  var CSV_HEAD = ["كود", "التاريخ", "العميل", "الموبايل", "موبايل 2", "العنوان", "السطور", "عدد السطور", "الشحن", "الإجمالي", "الخصم", "خطأ حساب", "ملاحظات", "العمولة", "السيلر", "المندوب"];
 
   function csvCell(value) {
     return '"' + String(value == null ? "" : value).replace(/\r?\n/g, " ").replace(/"/g, '""') + '"';
@@ -2479,7 +2524,7 @@ function parseOrders(raw) {
         orderItemsText(order),
         (order.lines || []).filter(function (l) { return l.qty || l.name; }).length,
         order.shipping || "", order.total, order.discount || "", order.calcError || "",
-        commissionFor(order).value, order.seller, order.delegate
+        order.notes || "", commissionFor(order).value, order.seller, order.delegate
       ].map(csvCell).join(","));
     });
     var blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
@@ -2547,6 +2592,7 @@ function parseOrders(raw) {
         order.total = get("الإجمالي");
         order.discount = get("الخصم");
         order.calcError = get("خطأ حساب");
+        order.notes = get("ملاحظات");
         if (get("العمولة")) { order.commission = get("العمولة"); order.commissionManual = true; }
         order.seller = get("السيلر");
         order.delegate = get("المندوب");

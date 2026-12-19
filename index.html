@@ -673,6 +673,9 @@
   .summary-page td.name { text-align: right; }
   .summary-page .grand { margin-top: 6mm; display: flex; justify-content: space-between; font-size: 12pt; font-weight: 700; border: 2px solid #111; padding: 3mm 4mm; }
   .summary-page .foot { margin-top: 10mm; display: flex; justify-content: space-between; font-size: 10pt; color: #333; }
+  .summary-page + .summary-page { break-before: page; page-break-before: always; }
+  .stable td.sfcell { white-space: nowrap; }
+  .stable button.mini + button.mini { margin-right: 4px; }
   /* ---------- print ---------- */
   @page { size: A4 portrait; margin: 0; }
   @media print {
@@ -917,6 +920,7 @@
       <div class="cshead">
         <h3>إجمالي كل سيلز في القائمة</h3>
         <span class="acts">
+          <button type="button" class="btn primary" id="sfOpen">ملفات السيلز</button>
           <button type="button" class="btn" id="weekPrint">ملخص السيلز للطباعة</button>
           <button type="button" class="btn" id="weekCsv">تصدير عمولات القائمة (CSV)</button>
         </span>
@@ -924,6 +928,22 @@
       <table class="stable">
         <thead><tr><th>السيلز</th><th>عدد الأوردرات</th><th>العمولة</th><th>اتدفع</th><th>لسه</th></tr></thead>
         <tbody id="weekSellerBody"></tbody>
+      </table>
+    </div>
+
+    <div class="csellers" id="sellerFiles" hidden>
+      <div class="cshead">
+        <h3>ملفات السيلز</h3>
+        <span class="acts">
+          <button type="button" class="btn primary" id="sfPrintAll">اطبع كل السيلرات</button>
+          <button type="button" class="btn" id="sfCsvAll">CSV فيه كل السيلرات</button>
+          <button type="button" class="btn ghost" id="sfClose">اقفل</button>
+        </span>
+      </div>
+      <p class="cnote">كل سيلز ليها ورقة A4 لوحدها: اسمها والفترة وأوردراتها والإجماليات. «اطبع» بيطلع ورقها بس، و«CSV» بينزل ملف باسمها تقدر تبعته لها.</p>
+      <table class="stable">
+        <thead><tr><th>السيلز</th><th>عدد الأوردرات</th><th>العمولة</th><th>اتدفع</th><th>لسه</th><th>ملف</th></tr></thead>
+        <tbody id="sfBody"></tbody>
       </table>
     </div>
   </section>
@@ -1612,7 +1632,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var agg = sellerAgg(weekOrders());
     sellerRowsCache = agg.rows;
     sellerSumCache = agg.sum;
-    sheetPeriod = "عمولات القائمة " + listSpanLabel();
+    sheetPeriod = "عمولات القائمة · " + listSpanLabel();
     renderSellerSheet();
     document.body.classList.add("ssum");
     window.print();
@@ -1620,6 +1640,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   $("weekCsv").addEventListener("click", function () {
     commissionsCsv(weekOrders(), "عمولات-القائمة-" + todayIso(), "");
+  });
+
+  $("sfOpen").addEventListener("click", function () {
+    $("sellerFiles").hidden = false;
+    renderSellerFiles();
+    $("sellerFiles").scrollIntoView({ block: "start" });
+  });
+
+  $("sfClose").addEventListener("click", function () { $("sellerFiles").hidden = true; });
+
+  $("sfPrintAll").addEventListener("click", function () { printSellerPages(sellerNamesInList()); });
+
+  $("sfCsvAll").addEventListener("click", function () {
+    commissionsCsv(weekOrders(), "كل-السيلرات-" + todayIso(), "");
+  });
+
+  $("sellerFiles").addEventListener("click", function (event) {
+    var printBtn = event.target.closest ? event.target.closest("[data-sfprint]") : null;
+    if (printBtn) { printSellerPages([printBtn.getAttribute("data-sfprint")]); return; }
+    var csvBtn = event.target.closest ? event.target.closest("[data-sfcsv]") : null;
+    if (csvBtn) {
+      var name = csvBtn.getAttribute("data-sfcsv");
+      var rows = sellerTotals(name).list;
+      commissionsCsv(rows, safeFileName(name) + "-" + todayIso(), " لـ " + name);
+    }
   });
 
   var ledgerRoot = document.querySelector("main") || document.body;
@@ -2581,6 +2626,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("weekRevCount").textContent = String(list.filter(function (o) { return reviewReasons(o).length > 0; }).length);
     }
     if ($("weekRange")) $("weekRange").textContent = listSpanLabel();
+    if ($("sellerFiles") && !$("sellerFiles").hidden) renderSellerFiles();
     if ($("weekCount")) $("weekCount").textContent = count + " أوردر · " + listSpanLabel();
     var agg = sellerAgg(list);
     var body = $("weekSellerBody");
@@ -2676,8 +2722,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderComm();
     $("weekQuick").hidden = true;
     var info = commissionFor(order);
+    var totalText = orderTotalWithShipping(order);
     weekSay("اتضاف " + (order.code || code) + " · " + (order.customer || "بدون اسم") +
-      " · عمولة " + fmtNum(info.value), "ok");
+      (totalText ? " · الإجمالي " + totalText : "") +
+      " · عمولة " + fmtNum(info.value) +
+      " · بقى في القائمة " + batch.length + " أوردر", "ok");
     $("weekCode").value = "";
     $("weekCode").focus();
     flashWeekRow(order.uid);
@@ -2718,7 +2767,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderBatchPages();
     renderComm();
     var info = commissionFor(order);
-    weekSay("اتضاف " + code + " بالإيد · " + (order.customer || "بدون اسم") + " · عمولة " + fmtNum(info.value), "ok");
+    var totalText = orderTotalWithShipping(order);
+    weekSay("اتضاف " + code + " بالإيد · " + (order.customer || "بدون اسم") +
+      (totalText ? " · الإجمالي " + totalText : "") +
+      " · عمولة " + fmtNum(info.value) +
+      " · بقى في القائمة " + batch.length + " أوردر", "ok");
     $("weekQuick").hidden = true;
     $("weekCode").value = "";
     $("weekCode").focus();
@@ -2805,6 +2858,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var sellerRowsCache = [];
   var sellerSumCache = { count: 0, comm: 0, paid: 0, due: 0 };
   var sheetPeriod = "";
+  var statementScope = "comm";
 
   var FIELD_LABEL = { discount: "الخصم", commission: "العمولة", notes: "الملاحظات", paid: "اتدفعت", status: "الحالة" };
 
@@ -2840,8 +2894,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       : '<tr><td colspan="8" class="empty">مافيش تعديلات مسجلة لحد الآن. أي تغيير في الخصم أو العمولة أو الحالة بيتسجل هنا لوحده.</td></tr>';
   }
 
+  function statementOrders() {
+    return statementScope === "week" ? weekOrders() : commOrders();
+  }
+
   function sellerStatementText(name) {
-    var list = commOrders().filter(function (o) { return (sellerName(o) || "بدون سيلز") === name; });
+    var list = statementOrders().filter(function (o) { return (sellerName(o) || "بدون سيلز") === name; });
     var comm = 0, paid = 0, due = 0, liveCount = 0;
     var lines = ["كشف عمولة " + name, periodLabel(), ""];
     list.forEach(function (o) {
@@ -2872,7 +2930,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   function renderSellerStatement(name) {
-    var list = commOrders().filter(function (o) { return (sellerName(o) || "بدون سيلز") === name; });
+    $("ssumWrap").innerHTML = sellerStatementPageHtml(name);
+  }
+
+  function sellerStatementPageHtml(name) {
+    var list = statementOrders().filter(function (o) { return (sellerName(o) || "بدون سيلز") === name; });
     var comm = 0, paid = 0, due = 0, paidCount = 0, liveCount = 0;
     list.forEach(function (o) {
       if (isVoid(o)) return;
@@ -2891,11 +2953,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         "<td>" + (voided ? statusLabel(o) : fmtNum(info.value)) + "</td>" +
         "<td>" + (voided ? "مستثنى" : (o.paid ? "✓ " + printDate(o.paid) : "لسه")) + "</td></tr>";
     }).join("");
-    $("ssumWrap").innerHTML =
-      '<div class="summary-page">' +
+    return '<div class="summary-page">' +
         '<div class="shead"><div class="n">' + esc(BRAND.name) + '</div><div class="s">' + esc(BRAND.sub) + "</div></div>" +
         "<h1>كشف عمولة: " + esc(name) + "</h1>" +
-        '<p style="text-align:center;font-size:11pt;margin:0 0 4mm">' + esc(periodLabel()) +
+        '<p style="text-align:center;font-size:11pt;margin:0 0 4mm">' + esc(sheetPeriod || periodLabel()) +
           " · اطبع في " + esc(printDate(todayIso())) + "</p>" +
         (rows.length
           ? "<table><thead><tr><th>#</th><th>الكود</th><th>التاريخ</th><th>العميل</th><th>الطلب</th><th>الإجمالي</th><th>الخصم</th><th>العمولة</th><th>اتدفعت</th></tr></thead><tbody>" +
@@ -2905,6 +2966,67 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           : '<p style="text-align:center;font-size:12pt">مفيش أوردرات للسيلز ده في الفترة دي.</p>') +
         '<div class="foot"><span>توقيع السيلز: ...............................</span><span>توقيع المسؤول: ...............................</span></div>' +
       "</div>";
+  }
+
+  function orderTotalWithShipping(order) {
+    var total = numOf(order && order.total);
+    var shipping = numOf(order && order.shipping);
+    if (!total && !shipping) return "";
+    return fmtNum(total + shipping);
+  }
+
+  function safeFileName(text) {
+    return String(text || "").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim() || "سيلز";
+  }
+
+  function sellerNamesInList() {
+    var names = [];
+    weekOrders().forEach(function (o) {
+      var n = sellerName(o) || "بدون سيلز";
+      if (names.indexOf(n) < 0) names.push(n);
+    });
+    return names.sort(function (a, b) { return a.localeCompare(b, "ar"); });
+  }
+
+  function sellerTotals(name) {
+    var out = { name: name, count: 0, comm: 0, paid: 0, due: 0, list: [] };
+    weekOrders().forEach(function (o) {
+      if ((sellerName(o) || "بدون سيلز") !== name) return;
+      out.list.push(o);
+      if (isVoid(o)) return;
+      var value = commissionFor(o).value;
+      out.count += 1;
+      out.comm += value;
+      if (o.paid) out.paid += value; else out.due += value;
+    });
+    return out;
+  }
+
+  function renderSellerFiles() {
+    var body = $("sfBody");
+    if (!body) return;
+    var names = sellerNamesInList();
+    if (!names.length) {
+      body.innerHTML = '<tr><td colspan="6" class="empty">مفيش أوردرات في القائمة.</td></tr>';
+      return;
+    }
+    body.innerHTML = names.map(function (name) {
+      var t = sellerTotals(name);
+      return '<tr><td class="nm">' + esc(name) + "</td><td>" + t.count + "</td><td>" + fmtNum(t.comm) +
+        "</td><td>" + fmtNum(t.paid) + "</td><td>" + fmtNum(t.due) + '</td><td class="sfcell">' +
+        '<button type="button" class="mini" data-sfprint="' + esc(name) + '">اطبع</button>' +
+        '<button type="button" class="mini" data-sfcsv="' + esc(name) + '">CSV</button></td></tr>';
+    }).join("");
+  }
+
+  function printSellerPages(names) {
+    if (!names.length) { showUndo("مفيش سيلز في القائمة", null); return; }
+    statementScope = "week";
+    sheetPeriod = "عمولات القائمة · " + listSpanLabel();
+    $("ssumWrap").innerHTML = names.map(function (name) { return sellerStatementPageHtml(name); }).join("");
+    statementScope = "comm";
+    document.body.classList.add("ssum");
+    window.print();
   }
 
   function renderSellerSheet() {

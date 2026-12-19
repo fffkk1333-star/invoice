@@ -401,6 +401,7 @@
   .weekcard .qhint.bad { color: #a8412f; }
   .ctable tr.flash td { background: #eef7f2; }
   .wtable td.sell { color: var(--ink2); font-size: 13px; }
+  .wtable td.date { color: var(--ink2); font-size: 13px; white-space: nowrap; text-align: center; }
   @media (max-width: 1100px) {
     body.week main { padding-left: 10px; padding-right: 10px; }
     .weekcard .wcode { flex: 1 1 100%; }
@@ -420,6 +421,7 @@
   .commcard { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
   .ctable { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
   .ctable .w-code { width: 58px; }
+  .ctable .w-date { width: 96px; }
   .ctable .w-nm { width: 148px; }
   .ctable .w-ph { width: 106px; }
   .ctable .w-parts { width: 196px; }
@@ -542,6 +544,13 @@
     .ctable button.reset { width: 28px; height: 28px; font-size: 13px; }
     .ctable .errtag { font-size: 10px; }
     .ctotals .big b { font-size: 22px; }
+    .wtable tr {
+      grid-template-areas:
+        "code name date reset"
+        "parts parts tot tot"
+        "disc disc comm comm";
+    }
+    .wtable td.date { grid-area: date; text-align: left; font-size: 12px; }
   }
   /* ---------- commissions: filters, paid, review, seller summary ---------- */
   .cfilters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
@@ -856,7 +865,7 @@
 
   <section class="weeklist" id="weekPanel">
     <h2>عمولات الأسبوع</h2>
-    <p class="note">اكتب كود الأوردر ودوس إضافة — بييجي بالعميل والسيلز والسطور والإجمالي، والعمولة بتتحسب لوحدها. الأسبوع من الجمعة للجمعة، واللي بتضيفه هنا هو نفسه اللي في تاب العمولات.</p>
+    <p class="note">اكتب كود الأوردر ودوس إضافة — بييجي بالعميل والسيلز والسطور والإجمالي، والعمولة بتتحسب لوحدها. أي كود بتضيفه بيظهر هنا على طول مهما كان تاريخه، والإجمالي تحت بيجمع السطور اللي في القائمة. اللي بتضيفه هنا هو نفسه اللي في تاب العمولات.</p>
 
     <div class="weekcard">
       <div class="wrow">
@@ -884,26 +893,26 @@
     <div class="commcard">
       <table class="ctable wtable">
         <colgroup>
-          <col class="w-code"><col class="w-nm"><col class="w-sell"><col class="w-parts"><col class="w-tot"><col class="w-num"><col class="w-num"><col class="w-act">
+          <col class="w-code"><col class="w-date"><col class="w-nm"><col class="w-sell"><col class="w-parts"><col class="w-tot"><col class="w-num"><col class="w-num"><col class="w-act">
         </colgroup>
         <thead>
-          <tr><th>الكود</th><th>العميل</th><th>اسم السيلز</th><th>الطلب</th><th>الإجمالي</th><th>الخصم</th><th>العمولة</th><th></th></tr>
+          <tr><th>الكود</th><th>التاريخ</th><th>العميل</th><th>اسم السيلز</th><th>الطلب</th><th>الإجمالي</th><th>الخصم</th><th>العمولة</th><th></th></tr>
         </thead>
         <tbody id="weekBody"></tbody>
       </table>
     </div>
 
     <div class="ctotals">
-      <span class="big"><span>إجمالي عمولات الأسبوع</span><b id="weekTotal">0</b></span>
+      <span class="big"><span>إجمالي العمولات في القائمة</span><b id="weekTotal">0</b></span>
       <span class="cmeta" id="weekCount"></span>
     </div>
 
     <div class="csellers">
       <div class="cshead">
-        <h3>إجمالي كل سيلز في الأسبوع</h3>
+        <h3>إجمالي كل سيلز في القائمة</h3>
         <span class="acts">
           <button type="button" class="btn" id="weekPrint">ملخص السيلز للطباعة</button>
-          <button type="button" class="btn" id="weekCsv">تصدير عمولات الأسبوع (CSV)</button>
+          <button type="button" class="btn" id="weekCsv">تصدير عمولات القائمة (CSV)</button>
         </span>
       </div>
       <table class="stable">
@@ -1597,14 +1606,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var agg = sellerAgg(weekOrders());
     sellerRowsCache = agg.rows;
     sellerSumCache = agg.sum;
-    sheetPeriod = "أسبوع " + weekLabel();
+    sheetPeriod = "عمولات القائمة " + listSpanLabel();
     renderSellerSheet();
     document.body.classList.add("ssum");
     window.print();
   });
 
   $("weekCsv").addEventListener("click", function () {
-    commissionsCsv(weekOrders(), "أسبوع-" + weekRange(0).from, "");
+    commissionsCsv(weekOrders(), "عمولات-القائمة-" + todayIso(), "");
   });
 
   $("commSearch").addEventListener("input", function () { commFilter = this.value; renderComm(); });
@@ -2483,14 +2492,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   function weekOrders() {
-    var range = weekRange(0);
-    return batch.filter(function (order) {
-      var day = String((order && order.date) || "").slice(0, 10);
-      return day >= range.from && day < range.to;
-    }).sort(function (a, b) {
+    return batch.slice().sort(function (a, b) {
       if (String(a.date) !== String(b.date)) return String(b.date).localeCompare(String(a.date));
       return String(b.code || "").localeCompare(String(a.code || ""), "ar", { numeric: true });
     });
+  }
+
+  function listSpanLabel() {
+    var list = weekOrders();
+    if (!list.length) return "مفيش أوردرات في القائمة";
+    var dates = list.map(function (o) { return String((o && o.date) || "").slice(0, 10); })
+      .filter(Boolean).sort();
+    if (!dates.length) return list.length + " أوردر";
+    if (dates[0] === dates[dates.length - 1]) return printDate(dates[0]);
+    return "من " + printDate(dates[0]) + " لـ " + printDate(dates[dates.length - 1]);
   }
 
   function sellerAgg(list) {
@@ -2536,14 +2551,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       count += 1;
     });
     if ($("weekTotal")) $("weekTotal").textContent = fmtNum(total);
-    if ($("weekCount")) $("weekCount").textContent = count + " أوردر · " + weekLabel();
+    if ($("weekCount")) $("weekCount").textContent = count + " أوردر · " + listSpanLabel();
     var agg = sellerAgg(list);
     var body = $("weekSellerBody");
     if (body) {
       body.innerHTML = agg.rows.length ? agg.rows.map(function (r) {
         return '<tr><td class="nm">' + esc(r.name) + "</td><td>" + r.count + "</td><td>" + fmtNum(r.comm) +
           "</td><td>" + fmtNum(r.paid) + "</td><td>" + fmtNum(r.due) + "</td></tr>";
-      }).join("") : '<tr><td colspan="5" class="empty">مفيش أوردرات في الأسبوع ده.</td></tr>';
+      }).join("") : '<tr><td colspan="5" class="empty">مفيش أوردرات في القائمة.</td></tr>';
     }
     weekSellerCache = agg;
   }
@@ -2556,7 +2571,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var list = weekOrders();
     body.innerHTML = "";
     if (!list.length) {
-      body.innerHTML = '<tr><td colspan="8" class="cempty">لسه مفيش أوردرات الأسبوع ده. اكتب كود فوق ودوس إضافة.</td></tr>';
+      body.innerHTML = '<tr><td colspan="9" class="cempty">لسه مفيش أوردرات. اكتب كود فوق ودوس إضافة.</td></tr>';
     }
     list.forEach(function (order) {
       var info = commissionFor(order);
@@ -2565,6 +2580,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (isVoid(order)) tr.classList.add("voidrow");
       tr.innerHTML =
         '<td class="c">' + esc(order.code || "—") + "</td>" +
+        '<td class="date">' + esc(order.date ? printDate(order.date) : "—") + "</td>" +
         '<td class="nm">' + esc(order.customer || "—") + '<span class="sellmini">' + esc(order.seller || "") + "</span></td>" +
         '<td class="sell">' + esc(order.seller || "—") + "</td>" +
         '<td class="parts">' + esc(orderParts(order) || "—") + "</td>" +
@@ -2643,11 +2659,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderComm();
     $("weekQuick").hidden = true;
     var info = commissionFor(order);
-    var inWeek = weekOrders().some(function (o) { return o.uid === order.uid; });
-    var text = "اتضاف " + (order.code || code) + " · " + (order.customer || "بدون اسم") + " · " +
-      (order.seller || "بدون سيلز") + " · عمولة " + fmtNum(info.value);
-    if (!inWeek) text += " — بس تاريخه " + printDate(order.date) + " مش في الأسبوع ده، هتلاقيه في تاب العمولات";
-    weekSay(text, inWeek ? "ok" : "warn");
+    weekSay("اتضاف " + (order.code || code) + " · " + (order.customer || "بدون اسم") +
+      " · عمولة " + fmtNum(info.value), "ok");
     $("weekCode").value = "";
     $("weekCode").focus();
     flashWeekRow(order.uid);
@@ -2688,7 +2701,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderBatchPages();
     renderComm();
     var info = commissionFor(order);
-    weekSay("اتضاف " + code + " بالإيد · " + (order.seller || "بدون سيلز") + " · عمولة " + fmtNum(info.value), "ok");
+    weekSay("اتضاف " + code + " بالإيد · " + (order.customer || "بدون اسم") + " · عمولة " + fmtNum(info.value), "ok");
     $("weekQuick").hidden = true;
     $("weekCode").value = "";
     $("weekCode").focus();

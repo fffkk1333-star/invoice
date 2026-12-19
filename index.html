@@ -119,13 +119,14 @@
   .preview { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
   .preview .caption { font-size: 12px; color: var(--ink2); margin: 0 2px 10px; line-height: 1.5; }
   .sheetwrap { position: relative; width: 100%; overflow: hidden; }
+  .pages { display: flex; flex-direction: column; gap: 6mm; transform-origin: top center; }
 
   /* ---------- invoice ---------- */
   .inv-page {
     width: 210mm;
     height: 297mm;
     box-sizing: border-box;
-    padding: 7mm 8mm;
+    padding: 5mm 8mm;
     background: #fff;
     color: #000;
     direction: rtl;
@@ -141,12 +142,13 @@
   .inv-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .inv-copy {
     position: relative;
-    height: 138mm;
+    height: 137.5mm;
     border: 0.4mm solid #000;
     padding: 4mm 4.5mm 4.5mm;
     display: flex;
     flex-direction: column;
   }
+  .inv-copy.tall { height: 287mm; }
   .inv-copy::before {
     content: "";
     position: absolute;
@@ -160,7 +162,7 @@
   }
   .inv-copy > * { position: relative; z-index: 1; }
   .inv-stamp {
-    position: absolute; inset-inline-start: calc(63.3% - 23mm); bottom: 49.7mm;
+    position: absolute; inset-inline-start: calc(63.3% - 23mm); top: 64.46mm;
     width: 46mm; height: 22.54mm; opacity: 0.62;
     transform: rotate(-6deg); transform-origin: center;
     pointer-events: none;
@@ -176,13 +178,28 @@
   .inv-headtext { flex: 1 1 auto; text-align: right; min-width: 0; }
   .inv-h1 { font-size: 15pt; font-weight: 700; line-height: 1.25; }
   .inv-h2 { font-size: 11.5pt; font-weight: 500; margin-top: 0.6mm; }
+  .inv-cut {
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 0; height: 10.672mm; flex: 0 0 auto;
+  }
+  .inv-cut .cut-lab { font-size: 8.2pt; font-weight: 700; line-height: 1; }
+  .inv-cut .cut-top { text-align: start; }
+  .inv-cut .cut-bot { text-align: end; }
+  .inv-cut .cut-line { border-top: 0.35mm dashed #000; height: 0; }
+  .inv-sign { margin-top: 2.4mm; display: flex; align-items: baseline; gap: 2mm; font-size: 8.6pt; }
+  .inv-sign .sign-line { flex: 1 1 auto; border-bottom: 0.3mm dotted #000; height: 0; }
+  .inv-sign.empty { visibility: hidden; }
+  .inv-foot {
+    margin-top: 1.6mm; font-size: 7.2pt; line-height: 1.25; text-align: center; color: #000;
+  }
   .inv-body { flex: 1 1 auto; min-height: 0; }
   .inv-table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; }
   .inv-table td {
     border: 0.35mm solid #000;
-    padding: 0.6mm 2mm;
+    padding: var(--rowPad, 0.6mm) 2mm;
+    line-height: var(--rowLH, 1.3);
     vertical-align: middle;
-    height: 8.4mm;
+    height: var(--rowH, 8.1mm);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: clip;
@@ -233,6 +250,40 @@
   }
   .bcard .acts button:hover { border-color: #c9c5c6; }
   .bcard .acts .danger:hover { color: #c0392b; border-color: #e8c4bf; }
+  .bcard .pick { display: flex; align-items: center; flex: 0 0 auto; }
+  .bcard .pick input { width: 20px; height: 20px; margin: 0; cursor: pointer; accent-color: var(--ink); }
+  .bcard.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .bcard .arch { font-size: 12px; color: var(--teal); margin-top: 2px; }
+  .btools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  .btools .search {
+    flex: 1 1 240px; min-width: 170px; min-height: 44px;
+    font: 400 15px/1.2 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif;
+    padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: #fff; color: var(--ink);
+  }
+  .btools .search:focus { outline: 2px solid #cfc7c9; outline-offset: 1px; }
+  .btools .btn { padding: 11px 16px; min-height: 44px; font-size: 14px; }
+  .btn.danger { border-color: #e8c4bf; color: #c0392b; }
+  .btn.danger:hover { background: #fdf3f1; border-color: #d9a49c; }
+  .btn.danger.solid { background: #c0392b; border-color: #c0392b; color: #fff; }
+  .btn.danger.solid:hover { background: #a93226; }
+  .btn[disabled] { opacity: .45; cursor: default; }
+  .btn[disabled]:hover { border-color: var(--line); background: #fff; }
+  .btn.primary[disabled]:hover { background: var(--ink); }
+  .confirmbar, .undobar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 12px 0; padding: 12px 14px; border-radius: 8px; font-size: 14px; flex-wrap: wrap;
+  }
+  .confirmbar { background: #fdf3f1; border: 1px solid #e8c4bf; color: #8a2b20; }
+  .undobar { background: #eef5f2; border: 1px solid #cfe3dc; color: #2f5e52; }
+  .confirmbar .acts, .undobar .acts { display: flex; gap: 8px; }
+  .empty { font-size: 14px; color: var(--ink2); padding: 16px 2px; margin: 0; }
+  body.archive #batchPanel, body.archive #batchPreview { display: none; }
+  body:not(.archive) #archivePanel { display: none; }
+  [hidden] { display: none !important; }
+  @media (min-width: 1100px) {
+    body.archive main { grid-template-columns: minmax(0, 820px); justify-content: center; }
+  }
   .editbar {
     display: none; margin-bottom: 14px; padding: 10px 12px; border-radius: 8px;
     background: #eef5f2; font-size: 13px; align-items: center;
@@ -248,7 +299,7 @@
   @page { size: A4 portrait; margin: 0; }
   @media print {
     html, body { background: #fff; }
-    .topbar, .form, .preview .caption, .tabs, .batchlist, .editbar { display: none !important; }
+    .topbar, .form, .preview .caption, .tabs, .batchlist, .editbar, .confirmbar, .undobar { display: none !important; }
     body.batch #previewSingle { display: none !important; }
     body:not(.batch) #batchPreview { display: none !important; }
     .bsheet { overflow: visible !important; height: auto !important; margin: 0 !important; break-after: page; page-break-after: always; }
@@ -257,6 +308,8 @@
     main { display: block; padding: 0; margin: 0; max-width: none; gap: 0; }
     .preview { border: 0; border-radius: 0; padding: 0; background: #fff; }
     .sheetwrap { overflow: visible; height: auto !important; }
+    .pages { display: block; gap: 0; transform: none !important; }
+    .inv-page + .inv-page { break-before: page; page-break-before: always; }
     .inv-page { transform: none !important; margin: 0; box-shadow: none; }
     .inv-page.page { display: block; }
     body.blank .inv-page.page { display: none; }
@@ -309,7 +362,7 @@
     <div class="lines" id="lines"></div>
     <div class="line-actions">
       <button type="button" class="btn" id="addBtn">أضف سطر</button>
-      <span class="hint">الورقة فيها 7 سطور للطباعة.</span>
+      <span class="hint">السطور بتزيد مع الأوردر، وأقل حاجة 5 سطور.</span>
     </div>
 
     <h2>الإجمالي</h2>
@@ -322,23 +375,59 @@
   <section class="preview" id="previewSingle">
     <p class="caption">دي الورقة زي ما هتطلع بالظبط، نسختين فوق بعض. في الطباعة اختار A4 والهوامش بلا.</p>
     <div class="sheetwrap" id="sheetwrap">
-      <div class="inv-page page" id="page"></div>
-      <div class="inv-page blankpage" id="blankPage"></div>
+      <div class="pages" id="pages">
+        <div class="inv-page page" id="page"></div>
+        <div class="inv-page page" id="page2"></div>
+        <div class="inv-page blankpage" id="blankPage"></div>
+      </div>
     </div>
   </section>
 
   <section class="batchlist" id="batchPanel">
     <h2>الأوردرات المحملة</h2>
-    <p class="note">كل أوردر بيطبع لوحده على ورقة A4 فيها نسختين. تحرير يفتح بيانات الأوردر في الفورم، وحذف يشيله قبل الطباعة.</p>
+    <p class="note">كل أوردر بيطبع لوحده على ورقة A4 فيها نسختين. علم على اللي عايز تطبعه، والأوردرات اللي بتتطبع بتنتقل للأرشيف وبتفضل محفوظة هناك.</p>
+
+    <div class="btools">
+      <input type="search" class="search" id="batchSearch" placeholder="ابحث بالكود أو اسم العميل أو الموبايل">
+      <button type="button" class="btn" id="selectAllBtn">تحديد الكل</button>
+      <button type="button" class="btn" id="archiveBtn">أرشيف</button>
+      <button type="button" class="btn danger" id="deleteAllBtn">حذف الكل</button>
+    </div>
+
+    <div class="confirmbar" id="deleteConfirm" hidden>
+      <span id="deleteConfirmText">هتحذف كل الأوردرات المحملة. الحذف نهائي ومش بيروح للأرشيف.</span>
+      <span class="acts">
+        <button type="button" class="btn danger solid" id="deleteConfirmYes">احذف الكل</button>
+        <button type="button" class="btn" id="deleteConfirmNo">إلغاء</button>
+      </span>
+    </div>
+
+    <div class="undobar" id="undoBar" hidden>
+      <span id="undoText"></span>
+      <span class="acts"><button type="button" class="btn" id="undoBtn">تراجع</button></span>
+    </div>
+
     <div id="batchList"></div>
+
     <div class="line-actions">
       <button type="button" class="btn" id="addOrderBtn">أضف أوردر</button>
+      <button type="button" class="btn" id="printSelBtn">اطبع المحدد</button>
       <button type="button" class="btn primary" id="printAllBtn">اطبع كل الأوردرات</button>
     </div>
   </section>
 
+  <section class="batchlist" id="archivePanel">
+    <h2>الأرشيف</h2>
+    <p class="note">دي الأوردرات اللي اتطبعت. تقدر تسترجع أي أوردر للقائمة لو اتأرشف بالغلط.</p>
+    <div class="btools">
+      <input type="search" class="search" id="archiveSearch" placeholder="ابحث في الأرشيف بالكود أو اسم العميل أو الموبايل">
+      <button type="button" class="btn" id="backToActiveBtn">رجوع للقائمة</button>
+    </div>
+    <div id="archiveList"></div>
+  </section>
+
   <section class="preview" id="batchPreview">
-    <p class="caption">دي كل الأوراق اللي هتطبع: كل أوردر ورقة لوحده فيها نسختين.</p>
+    <p class="caption">معاينة كل الأوردرات المحملة: كل أوردر ورقة لوحده فيها نسختين. الطباعة بتطبع اللي عامل عليه علم بس، أو الكل من زرار "اطبع كل الأوردرات".</p>
     <div id="batchPages"></div>
   </section>
 </main>
@@ -358,7 +447,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 (function () {
   "use strict";
 
-  var ROWS = 7;
+  var MIN_ROWS = 5;                    /* printed rows never go below this */
+  var MAX_LINES = 30;                  /* how many product lines the form takes */
+  var MIN_ROW_MM = 5.8;                /* smallest readable row height */
+  var DOUBLE_AVAIL_MM = 98.7;          /* table space inside a half-page copy */
+  var SINGLE_AVAIL_MM = 248;           /* table space inside a full-page copy */
   var MM = 96 / 25.4;                 /* css px per mm at 96dpi */
   var PAGE_W = 210 * MM;              /* 793.7 */
   var PAGE_H = 297 * MM;              /* 1122.5 */
@@ -487,6 +580,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   var STAMP_SVG = '<svg class="stamp-svg" viewBox="0 0 400 196" role="img" aria-label="ختم المصنع"><rect x="5" y="5" width="390" height="186" rx="5" fill="none" stroke="#111" stroke-width="5"/><rect x="14" y="14" width="372" height="168" rx="2.5" fill="none" stroke="#111" stroke-width="2"/><text x="200" y="64" text-anchor="middle" dominant-baseline="central" fill="#111" font-family="Cairo, Arial, sans-serif" font-size="29" font-weight="800">المصنع للكراسي والترابيزات</text><text x="200" y="134" text-anchor="middle" dominant-baseline="central" fill="#111" font-family="Cairo, Arial, sans-serif" font-size="44" font-weight="800">ضمان ١٢ شهر</text></svg>';
+  var FOOTER_TEXT = 'المصنع للكراسي والترابيزات — طريق المريوطية، طريق سقارة السياحي، أمام كوبري المثلث — موبايل 01009019636';
 
   function headHtml(order) {
     return '<div class="inv-head">' + qrSvg(order && order.code, 13) + barcodeSvg(order && order.code, 46) +
@@ -498,9 +592,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     "</div>";
   }
 
-  function copyHtml(order) {
+  var FIXED_ROWS = 5;                  /* 3 field rows + column headers + totals row */
+
+  function typeFor(rowH) {
+    /* comfortable spacing while the rows have room, tighter type when they must fit */
+    return rowH >= 7.2 ? { lh: 1.3, pad: 0.6 } : { lh: 1.1, pad: 0.35 };
+  }
+
+  function layoutFor(order) {
+    var rows = Math.max(MIN_ROWS, (order && order.lines ? order.lines.length : 0));
+    var total = rows + FIXED_ROWS;
+    var doubleH = DOUBLE_AVAIL_MM / total;
+    if (doubleH >= MIN_ROW_MM) {
+      var t = typeFor(doubleH);
+      return { rows: rows, rowH: doubleH, mode: "double", lh: t.lh, pad: t.pad };
+    }
+    var singleH = SINGLE_AVAIL_MM / total;
+    var t2 = typeFor(singleH);
+    return { rows: rows, rowH: singleH, mode: "single", lh: t2.lh, pad: t2.pad };
+  }
+
+  function copyHtml(order, layout, tall) {
     var lines = [];
-    for (var i = 0; i < ROWS; i += 1) lines.push(order.lines[i] || { qty: "", name: "", price: "", notes: "" });
+    for (var i = 0; i < layout.rows; i += 1) lines.push(order.lines[i] || { qty: "", name: "", price: "", notes: "" });
 
     var items = lines.map(function (line) {
       return '<tr class="r-item">' +
@@ -511,7 +625,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         "</tr>";
     }).join("");
 
-    return '<div class="inv-copy">' +
+    return '<div class="inv-copy' + (tall ? ' tall' : '') + '" style="--rowH:' + layout.rowH.toFixed(3) +
+      'mm;--rowLH:' + layout.lh + ';--rowPad:' + layout.pad + 'mm">' +
       '<div class="inv-stamp">' + STAMP_SVG + "</div>" +
       headHtml(order) +
       '<div class="inv-body">' +
@@ -555,11 +670,33 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           "</tbody>" +
         "</table>" +
       "</div>" +
+      '<div class="inv-sign">' +
+        "<span>توقيع العميل بالاستلام</span><span class=\"sign-line\"></span>" +
+      "</div>" +
+      '<div class="inv-foot">' + FOOTER_TEXT + "</div>" +
     "</div>";
   }
 
-  function pageHtml(order) {
-    return copyHtml(order) + copyHtml(order);
+  function pagesHtml(order) {
+    var layout = layoutFor(order);
+    if (layout.mode === "single") {
+      /* one copy per page: customer on page 1, delegate on page 2 */
+      return [copyHtml(order, layout, true), copyHtml(order, layout, true)];
+    }
+    return [
+      copyHtml(order, layout, false) +
+      '<div class="inv-cut"><span class="cut-line"></span></div>' +
+      copyHtml(order, layout, false)
+    ];
+  }
+
+  function fillPages(first, second, pages) {
+    first.innerHTML = pages[0] || "";
+    first.style.display = pages[0] ? "" : "none";
+    if (second) {
+      second.innerHTML = pages[1] || "";
+      second.style.display = pages[1] ? "" : "none";
+    }
   }
 
   /* ---------- state ---------- */
@@ -592,7 +729,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (typeof data[k] === "string") state[k] = data[k];
       });
       if (Array.isArray(data.lines) && data.lines.length) {
-        state.lines = data.lines.slice(0, ROWS).map(function (line) {
+        state.lines = data.lines.slice(0, MAX_LINES).map(function (line) {
           return { qty: line.qty || "", name: line.name || "", price: line.price || "", notes: line.notes || "" };
         });
       }
@@ -637,15 +774,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var scale = 1;
 
   function render() {
-    $("page").innerHTML = pageHtml(state);
+    fillPages($("page"), $("page2"), pagesHtml(state));
     fit();
   }
 
   function renderBlank() {
-    $("blankPage").innerHTML = pageHtml({
+    $("blankPage").innerHTML = pagesHtml({
       code: "", customer: "", date: "", address: "", phone: "", phone2: "",
       delegate: "", seller: "", total: "", lines: []
-    });
+    })[0];
   }
 
   var lastWidth = -1;
@@ -662,9 +799,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (width === lastWidth && Math.abs(next - scale) < 0.0005) return;
       lastWidth = width;
       scale = next;
-      var page = $("page");
-      page.style.transform = "scale(" + scale + ")";
-      wrap.style.height = Math.round(PAGE_H * scale) + "px";
+      var pages = $("pages");
+      pages.style.transform = "scale(" + scale + ")";
+      wrap.style.height = Math.round(pages.offsetHeight * scale) + "px";
     } finally {
       fitting = false;
     }
@@ -701,22 +838,75 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
   $("addBtn").addEventListener("click", function () {
-    if (state.lines.length >= ROWS) return;
+    if (state.lines.length >= MAX_LINES) return;
     state.lines.push({ qty: "", name: "", price: "", notes: "" });
     buildLines(); render(); save();
   });
 
   $("printBtn").addEventListener("click", function () {
+    if (mode === "batch") { printOrders(batch.slice()); return; }
     document.body.classList.remove("blank");
-    if (mode === "batch") renderBatchPages();
-    else render();
+    printSet = null;
+    render();
     window.print();
   });
 
   $("printAllBtn").addEventListener("click", function () {
-    document.body.classList.remove("blank");
+    printOrders(batch.slice());
+  });
+
+  $("printSelBtn").addEventListener("click", function () {
+    printOrders(selectedOrders());
+  });
+
+  $("selectAllBtn").addEventListener("click", function () {
+    var list = batch.filter(function (order) { return matchOrder(order, filterText); });
+    var allOn = list.length > 0 && list.every(function (order) { return selected[order.uid]; });
+    list.forEach(function (order) {
+      if (allOn) delete selected[order.uid];
+      else selected[order.uid] = true;
+    });
+    renderBatchList();
+  });
+
+  $("batchSearch").addEventListener("input", function () {
+    filterText = this.value;
+    renderBatchList();
+  });
+
+  $("archiveSearch").addEventListener("input", function () {
+    archiveFilter = this.value;
+    renderArchive();
+  });
+
+  $("archiveBtn").addEventListener("click", function () {
+    setBatchView(batchView === "archive" ? "list" : "archive");
+  });
+
+  $("backToActiveBtn").addEventListener("click", function () { setBatchView("list"); });
+
+  $("deleteAllBtn").addEventListener("click", function () {
+    if (!batch.length) return;
+    $("deleteConfirmText").textContent =
+      "هتحذف كل الأوردرات المحملة (" + batch.length + ") من القائمة. الحذف نهائي ومش بيروح للأرشيف.";
+    $("deleteConfirm").hidden = false;
+  });
+
+  $("deleteConfirmNo").addEventListener("click", function () { $("deleteConfirm").hidden = true; });
+
+  $("deleteConfirmYes").addEventListener("click", function () {
+    batch = [];
+    selected = {};
+    $("deleteConfirm").hidden = true;
+    hideUndo();
+    saveBatch();
+    renderBatchList();
     renderBatchPages();
-    window.print();
+  });
+
+  $("undoBtn").addEventListener("click", function () {
+    if (undoAction) undoAction();
+    hideUndo();
   });
 
   $("tabSingle").addEventListener("click", function () { setMode("single"); });
@@ -724,9 +914,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   $("batchList").addEventListener("click", function (event) {
     var edit = event.target.closest ? event.target.closest("[data-edit]") : null;
-    if (edit) { startEdit(Number(edit.getAttribute("data-edit"))); return; }
+    if (edit) { startEdit(edit.getAttribute("data-edit")); return; }
     var del = event.target.closest ? event.target.closest("[data-delb]") : null;
-    if (del) { removeOrder(Number(del.getAttribute("data-delb"))); }
+    if (del) { removeOrder(del.getAttribute("data-delb")); }
+  });
+
+  $("batchList").addEventListener("change", function (event) {
+    var box = event.target;
+    if (!box.dataset || !box.dataset.pick) return;
+    if (box.checked) selected[box.dataset.pick] = true;
+    else delete selected[box.dataset.pick];
+    var card = box.closest ? box.closest(".bcard") : null;
+    if (card) card.classList.toggle("on", box.checked);
+    updateBatchButtons();
+  });
+
+  $("archiveList").addEventListener("click", function (event) {
+    var restore = event.target.closest ? event.target.closest("[data-restore]") : null;
+    if (!restore) return;
+    restoreFromArchive([restore.getAttribute("data-restore")]);
   });
 
   $("addOrderBtn").addEventListener("click", function () { startEdit("new"); });
@@ -757,12 +963,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   window.addEventListener("beforeprint", function () {
     if (document.body.classList.contains("blank")) renderBlank();
-    else if (mode === "batch") renderBatchPages();
+    else if (mode === "batch") renderBatchPages(printSet || batch);
     else render();
   });
 
   window.addEventListener("afterprint", function () {
     document.body.classList.remove("blank");
+    var uids = pendingArchive;
+    pendingArchive = null;
+    printSet = null;
+    if (uids && uids.length) archivePrinted(uids);
   });
 
   window.addEventListener("resize", function () { fit(); fitBatch(); });
@@ -878,8 +1088,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   ];
 
   var batch = [];
+  var archive = [];
+  var selected = {};          // uid -> true
+  var filterText = "";
+  var archiveFilter = "";
+  var batchView = "list";
+  var printSet = null;        // orders being printed, null = all
+  var pendingArchive = null;  // uids to move to the archive after printing
+  var undoAction = null;
+  var undoTimer = null;
   var editIndex = null;
   var mode = "single";
+  var uidSeq = 0;
+
+  function newUid() {
+    uidSeq += 1;
+    return "o" + Date.now().toString(36) + uidSeq.toString(36) + Math.random().toString(36).slice(2, 6);
+  }
 
   function blankOrder() {
     return {
@@ -891,6 +1116,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function cloneOrder(order) {
     var out = blankOrder();
+    out.uid = order && order.uid ? String(order.uid) : newUid();
+    if (order && order.archivedAt) out.archivedAt = String(order.archivedAt);
     ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total"].forEach(function (k) {
       out[k] = order && order[k] != null ? String(order[k]) : "";
     });
@@ -930,43 +1157,127 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { localStorage.setItem(BATCH_KEY, JSON.stringify({ version: BATCH_VERSION, orders: batch })); } catch (e) { /* ignore */ }
   }
 
+  var ARCHIVE_KEY = "invoice.archive.v1";
+
+  function loadArchive() {
+    try {
+      var raw = localStorage.getItem(ARCHIVE_KEY);
+      if (raw) {
+        var data = JSON.parse(raw);
+        if (data && Array.isArray(data.orders)) return data.orders.map(cloneOrder);
+      }
+    } catch (e) { /* ignore */ }
+    return [];
+  }
+
+  function saveArchive() {
+    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify({ orders: archive })); } catch (e) { /* ignore */ }
+  }
+
+  function norm(value) {
+    return String(value == null ? "" : value)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06f0-\u06f9]/g, function (d) { return String(d.charCodeAt(0) - 0x06f0); })
+      .toLowerCase()
+      .replace(/[\s\-_\/\\.,:;()]/g, "");
+  }
+
+  function matchOrder(order, query) {
+    var q = norm(query);
+    if (!q) return true;
+    var hay = norm([order.code, order.customer, order.phone, order.phone2, order.address].join(" "));
+    return hay.indexOf(q) >= 0;
+  }
+
+  function selectedOrders() {
+    return batch.filter(function (order) { return selected[order.uid] && matchOrder(order, filterText); });
+  }
+
+  function updateBatchButtons() {
+    var list = batch.filter(function (order) { return matchOrder(order, filterText); });
+    var allOn = list.length > 0 && list.every(function (order) { return selected[order.uid]; });
+    $("selectAllBtn").textContent = allOn
+      ? (filterText ? "إلغاء تحديد النتايج" : "إلغاء التحديد")
+      : (filterText ? "تحديد النتايج" : "تحديد الكل");
+    $("selectAllBtn").disabled = list.length === 0;
+    var n = selectedOrders().length;
+    $("printSelBtn").textContent = "اطبع المحدد (" + n + ")";
+    $("printSelBtn").disabled = n === 0;
+    $("printAllBtn").textContent = batch.length ? "اطبع كل الأوردرات (" + batch.length + ")" : "اطبع كل الأوردرات";
+    $("printAllBtn").disabled = batch.length === 0;
+    $("deleteAllBtn").disabled = batch.length === 0;
+    $("archiveBtn").textContent = archive.length ? "أرشيف (" + archive.length + ")" : "أرشيف";
+  }
+
+  function orderCard(order, pickable) {
+    var filled = (order.lines || []).filter(function (line) { return line.qty || line.name; }).length;
+    var card = document.createElement("div");
+    card.className = "bcard" + (pickable && selected[order.uid] ? " on" : "");
+    card.innerHTML =
+      (pickable
+        ? '<label class="pick"><input type="checkbox" data-pick="' + order.uid + '"' + (selected[order.uid] ? " checked" : "") + ' aria-label="اختار الأوردر"></label>'
+        : "") +
+      '<div class="meta">' +
+        '<div class="code">' + esc(order.code || "بدون كود") + (order.customer ? " · " + esc(order.customer) : "") + "</div>" +
+        '<div class="sub">' +
+          (order.date ? esc(printDate(order.date)) + " · " : "") +
+          filled + " سطر" + (order.total ? " · " + esc(order.total) : "") +
+          (order.phone ? " · " + esc(order.phone) : "") +
+        "</div>" +
+        (order.archivedAt ? '<div class="arch">اتأرشف ' + esc(printDate(order.archivedAt)) + "</div>" : "") +
+      "</div>" +
+      '<div class="acts">' +
+        (pickable
+          ? '<button type="button" data-edit="' + order.uid + '">تحرير</button>' +
+            '<button type="button" class="danger" data-delb="' + order.uid + '">حذف</button>'
+          : '<button type="button" data-restore="' + order.uid + '">استرجاع</button>') +
+      "</div>";
+    return card;
+  }
+
   function renderBatchList() {
     var box = $("batchList");
     box.innerHTML = "";
+    var list = batch.filter(function (order) { return matchOrder(order, filterText); });
     if (!batch.length) {
-      box.innerHTML = '<p class="note">مافيش أوردرات محملة. اضغط "أضف أوردر" أو ابعتلي الأوردرات تتحمل في الملف.</p>';
+      box.innerHTML = '<p class="empty">مافيش أوردرات محملة. اضغط "أضف أوردر" أو ابعتلي الأوردرات تتحمل في الملف.</p>';
+    } else if (!list.length) {
+      box.innerHTML = '<p class="empty">مفيش نتايج للبحث ده.</p>';
     }
-    batch.forEach(function (order, index) {
-      var filled = (order.lines || []).filter(function (line) { return line.qty || line.name; }).length;
-      var card = document.createElement("div");
-      card.className = "bcard";
-      card.innerHTML =
-        '<div class="meta">' +
-          '<div class="code">' + esc(order.code || "بدون كود") + (order.customer ? " · " + esc(order.customer) : "") + "</div>" +
-          '<div class="sub">' +
-            (order.date ? esc(printDate(order.date)) + " · " : "") +
-            filled + " سطر" + (order.total ? " · " + esc(order.total) : "") +
-          "</div>" +
-        "</div>" +
-        '<div class="acts">' +
-          '<button type="button" data-edit="' + index + '">تحرير</button>' +
-          '<button type="button" class="danger" data-delb="' + index + '">حذف</button>' +
-        "</div>";
-      box.appendChild(card);
-    });
+    list.forEach(function (order) { box.appendChild(orderCard(order, true)); });
     $("batchCount").textContent = batch.length ? "(" + batch.length + ")" : "";
+    updateBatchButtons();
   }
 
-  function renderBatchPages() {
-    var box = $("batchPages");
+  function renderArchive() {
+    var box = $("archiveList");
     box.innerHTML = "";
-    batch.forEach(function (order) {
+    var list = archive.filter(function (order) { return matchOrder(order, archiveFilter); });
+    if (!archive.length) {
+      box.innerHTML = '<p class="empty">الأرشيف فاضي. أي أوردر بتطبعه بينتقل هنا أوتوماتيك.</p>';
+    } else if (!list.length) {
+      box.innerHTML = '<p class="empty">مفيش نتايج في الأرشيف للبحث ده.</p>';
+    }
+    list.forEach(function (order) { box.appendChild(orderCard(order, false)); });
+    updateBatchButtons();
+  }
+
+  function renderBatchPages(list) {
+    var box = $("batchPages");
+    var orders = list || batch;
+    box.innerHTML = "";
+    orders.forEach(function (order) {
       var sheet = document.createElement("div");
       sheet.className = "bsheet";
-      var page = document.createElement("div");
-      page.className = "inv-page";
-      page.innerHTML = pageHtml(order);
-      sheet.appendChild(page);
+      var pages = document.createElement("div");
+      pages.className = "pages";
+      pagesHtml(order).forEach(function (html) {
+        var page = document.createElement("div");
+        page.className = "inv-page";
+        page.innerHTML = html;
+        pages.appendChild(page);
+      });
+      sheet.appendChild(pages);
       box.appendChild(sheet);
     });
     fitBatch();
@@ -979,11 +1290,86 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!width) return;
     var k = Math.min(1, width / PAGE_W);
     Array.prototype.forEach.call(box.children, function (sheet) {
-      var page = sheet.firstChild;
-      if (!page) return;
-      page.style.transform = "scale(" + k + ")";
-      sheet.style.height = Math.round(PAGE_H * k) + "px";
+      var pages = sheet.firstChild;
+      if (!pages) return;
+      pages.style.transform = "scale(" + k + ")";
+      sheet.style.height = Math.round(pages.offsetHeight * k) + "px";
     });
+  }
+
+  function setBatchView(view) {
+    batchView = view;
+    document.body.classList.toggle("archive", view === "archive");
+    if (view === "archive") renderArchive();
+    else renderBatchList();
+  }
+
+  function showUndo(message, action) {
+    $("undoText").textContent = message;
+    undoAction = action || null;
+    $("undoBtn").hidden = !undoAction;
+    $("undoBar").hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(hideUndo, 12000);
+  }
+
+  function hideUndo() {
+    clearTimeout(undoTimer);
+    undoAction = null;
+    $("undoBar").hidden = true;
+  }
+
+  function printOrders(orders) {
+    if (!orders || !orders.length) return;
+    document.body.classList.remove("blank");
+    printSet = orders;
+    pendingArchive = orders.map(function (order) { return order.uid; });
+    renderBatchPages(orders);
+    window.print();
+  }
+
+  function archivePrinted(uids) {
+    var moved = [];
+    batch = batch.filter(function (order) {
+      if (uids.indexOf(order.uid) >= 0) { moved.push(order); return false; }
+      return true;
+    });
+    if (!moved.length) { renderBatchList(); renderBatchPages(); return; }
+    var stamp = todayIso();
+    moved.forEach(function (order) {
+      order.archivedAt = stamp;
+      archive.unshift(order);
+    });
+    selected = {};
+    batch.forEach(function (order) { selected[order.uid] = true; });
+    saveBatch();
+    saveArchive();
+    renderBatchList();
+    renderBatchPages();
+    renderArchive();
+    var backUids = moved.map(function (order) { return order.uid; });
+    showUndo("اتأرشف " + moved.length + " أوردر بعد الطباعة · موجودين في الأرشيف", function () {
+      restoreFromArchive(backUids);
+    });
+  }
+
+  function restoreFromArchive(uids) {
+    var back = [];
+    archive = archive.filter(function (order) {
+      if (uids.indexOf(order.uid) >= 0) { delete order.archivedAt; back.push(order); return false; }
+      return true;
+    });
+    if (!back.length) return 0;
+    back.forEach(function (order) {
+      batch.push(order);
+      selected[order.uid] = true;
+    });
+    saveBatch();
+    saveArchive();
+    renderBatchList();
+    renderBatchPages();
+    renderArchive();
+    return back.length;
   }
 
   function setMode(next) {
@@ -992,11 +1378,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("tabSingle").classList.toggle("on", next !== "batch");
     $("tabBatch").classList.toggle("on", next === "batch");
     $("printBtn").textContent = next === "batch" ? "اطبع كل الأوردرات" : "اطبع الفاتورة";
-    if (next === "batch") { renderBatchList(); renderBatchPages(); }
+    if (next === "batch") { renderBatchList(); renderBatchPages(); if (batchView === "archive") renderArchive(); }
     else { fit(); }
   }
 
-  function startEdit(index) {
+  function indexOfUid(uid) {
+    for (var i = 0; i < batch.length; i += 1) {
+      if (batch[i].uid === uid) return i;
+    }
+    return -1;
+  }
+
+  function startEdit(target) {
+    var index = target;
+    if (target !== "new") {
+      index = indexOfUid(target);
+      if (index < 0) return;
+    }
     editIndex = index;
     document.body.classList.add("editing");
     var order = index === "new" ? blankOrder() : batch[index];
@@ -1017,33 +1415,52 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function saveEdit() {
     var copy = snapshot();
-    if (editIndex === "new") batch.push(copy);
-    else if (typeof editIndex === "number" && batch[editIndex]) batch[editIndex] = copy;
+    if (editIndex === "new") {
+      batch.push(copy);
+      selected[copy.uid] = true;
+    } else if (typeof editIndex === "number" && batch[editIndex]) {
+      copy.uid = batch[editIndex].uid;
+      batch[editIndex] = copy;
+      selected[copy.uid] = true;
+    }
     saveBatch();
     endEdit();
     setMode("batch");
   }
 
-  function removeOrder(index) {
-    batch.splice(index, 1);
-    saveBatch();
+  function removeOrder(uid) {
+    var index = indexOfUid(uid);
+    if (index < 0) return;
+    var removed = batch.splice(index, 1)[0];
+    delete selected[removed.uid];
     if (typeof editIndex === "number" && editIndex >= index) {
       if (editIndex === index) endEdit();
       else editIndex -= 1;
     }
+    saveBatch();
     renderBatchList();
     renderBatchPages();
+    showUndo("اتحذف أوردر " + (removed.code || "") + " من القائمة", function () {
+      batch.splice(Math.min(index, batch.length), 0, removed);
+      selected[removed.uid] = true;
+      saveBatch();
+      renderBatchList();
+      renderBatchPages();
+    });
   }
 
   /* ---------- boot ---------- */
   var restored = load();
   if (!state.date) state.date = todayIso();
   batch = loadBatch();
+  archive = loadArchive();
+  batch.forEach(function (order) { selected[order.uid] = true; });
   fillForm();
   render();
   renderBlank();
   renderBatchList();
   renderBatchPages();
+  renderArchive();
   setMode("single");
   if (!restored && !batch.length) $("code").focus();
   if (window.ResizeObserver) new ResizeObserver(fit).observe($("sheetwrap"));

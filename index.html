@@ -2191,6 +2191,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try { localStorage.setItem(BATCH_KEY, JSON.stringify({ version: BATCH_VERSION, orders: batch })); } catch (e) { /* ignore */ }
   }
 
+  /* Orders added before the notes were split into "written reason" and "accountant note"
+     keep their note as the accountant's, so the review flag still fires on a discount. */
+  function markAccountantNotes() {
+    if (!window.ORDER_INDEX) return;
+    batch.forEach(function (order) {
+      if (order.notesAuto) return;
+      var text = String(order.notes || "").trim();
+      if (!text) return;
+      var hit = findInIndex(order.code);
+      if (hit && String(hit.notes || "").trim() === text) order.notesAuto = true;
+    });
+  }
+
   var ARCHIVE_KEY = "invoice.archive.v1";
 
   function loadArchive() {
@@ -4190,6 +4203,7 @@ function parseOrders(raw) {
   var restored = load();
   if (!state.date) state.date = todayIso();
   batch = loadBatch();
+  markAccountantNotes();
   archive = loadArchive();
   loadCommFilters();
   if ($("actorName")) $("actorName").value = actorLabel();

@@ -471,11 +471,13 @@
     </div>
 
     <div class="btools">
+      <button type="button" class="btn" id="pdfBtn">تصدير PDF</button>
       <button type="button" class="btn" id="exportBtn">تصدير ملف (CSV)</button>
       <button type="button" class="btn" id="importBtn">استيراد ملف</button>
       <input type="file" id="importFile" accept=".csv,text/csv" hidden>
       <button type="button" class="btn" id="summaryBtn">ملخص اليوم للطباعة</button>
     </div>
+    <p class="note" id="pdfNote">تصدير PDF بيفتح نافذة الطباعة: اختار «حفظ كـ PDF» وهينزل ملف فيه كل الأوردرات، كل أوردر في صفحة زي الطباعة بالظبط (بالختم والنسختين).</p>
 
     <div class="confirmbar" id="deleteConfirm" hidden>
       <span id="deleteConfirmText">هتحذف كل الأوردرات المحملة. الحذف نهائي ومش بيروح للأرشيف.</span>
@@ -1055,6 +1057,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   window.addEventListener("afterprint", function () {
     document.body.classList.remove("blank");
     document.body.classList.remove("summary");
+    if (pdfMode) {
+      pdfMode = false;
+      printSet = null;
+      document.title = "فاتورة أوردر";
+      return;
+    }
     var uids = pendingArchive;
     pendingArchive = null;
     printSet = null;
@@ -2065,6 +2073,20 @@ function parseOrders(raw) {
     return (order.lines || []).filter(function (l) { return l.qty || l.name; })
       .map(function (l) { return (l.qty ? l.qty + " × " : "") + l.name; }).join(" | ");
   }
+
+  var pdfMode = false;
+
+  $("pdfBtn").addEventListener("click", function () {
+    if (!batch.length) { showUndo("مفيش أوردرات تتصدر", null); return; }
+    document.body.classList.remove("blank");
+    document.body.classList.remove("summary");
+    printSet = batch.slice();
+    pendingArchive = null;
+    pdfMode = true;
+    document.title = "اوردرات-" + todayIso();
+    renderBatchPages(batch);
+    window.print();
+  });
 
   $("exportBtn").addEventListener("click", function () {
     if (!batch.length) { showUndo("مفيش أوردرات في القائمة تتصدر", null); return; }

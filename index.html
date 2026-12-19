@@ -400,6 +400,8 @@
   .weekcard .qhint { font-size: 12.5px; color: var(--teal); margin-top: 8px; min-height: 18px; }
   .weekcard .qhint.bad { color: #a8412f; }
   .ctable tr.flash td { background: #eef7f2; }
+  .ctable tr.fresh td { background: #fff6cc; transition: background 1.8s ease; }
+  .ctable tr.fresh.needsrev td { background: #fff6cc; }
   .wtable td.sell { color: var(--ink2); font-size: 13px; }
   .ctable td.date { color: var(--ink2); font-size: 13px; white-space: nowrap; text-align: center; }
   .ctable td.act .wdel { margin-right: 4px; color: #a8412f; }
@@ -2518,10 +2520,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   function weekOrders() {
-    return batch.slice().sort(function (a, b) {
-      if (String(a.date) !== String(b.date)) return String(b.date).localeCompare(String(a.date));
-      return String(b.code || "").localeCompare(String(a.code || ""), "ar", { numeric: true });
-    });
+    /* الأحدث فوق: آخر كود اتضاف بيقعد أول صف في القائمة */
+    return batch.slice().reverse();
   }
 
   function listSpanLabel() {
@@ -2560,12 +2560,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   function flashWeekRow(uid) {
-    var row = document.querySelector('#weekBody [data-wdel="' + uid + '"]');
-    if (!row) return;
-    var tr = row.closest("tr");
+    var tr = document.querySelector('#weekBody tr[data-row="' + uid + '"]');
     if (!tr) return;
-    tr.classList.add("flash");
-    setTimeout(function () { tr.classList.remove("flash"); }, 1800);
+    tr.classList.remove("fresh");
+    void tr.offsetWidth;
+    tr.classList.add("fresh");
+    setTimeout(function () { tr.classList.remove("fresh"); }, 6000);
   }
 
   function renderWeekTotals() {

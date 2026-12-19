@@ -344,6 +344,26 @@
   .parsed .orders div { padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; }
   .parsed .acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .parsed .bad { color: #8a2b20; background: #fdf3f1; border: 1px solid #e8c4bf; border-radius: 8px; padding: 10px; }
+  .quickcard {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px;
+  }
+  .quickcard .qhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .quickcard .qhead strong { font-size: 15px; }
+  .quickcard .qhead .hint { font-size: 12.5px; color: var(--ink2); }
+  .quickcard .qrow { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+  .quickcard .qrow label {
+    display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--ink2);
+  }
+  .quickcard .qrow label.wide { flex: 1 1 190px; min-width: 150px; }
+  .quickcard .qrow input {
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; min-height: 36px; width: 96px;
+    font: 600 13.5px/1.2 "Cairo", Arial, "Segoe UI", Tahoma, sans-serif; color: var(--ink);
+  }
+  .quickcard .qrow label.wide input { width: 100%; }
+  .quickcard .qrow input:focus { outline: 2px solid #cfc7c9; outline-offset: 1px; }
+  .quickcard .qrow .btn { min-height: 36px; }
+  .quickcard .qhint { font-size: 12.5px; color: var(--teal); margin-top: 8px; min-height: 18px; }
+  .quickcard .qhint.bad { color: #a8412f; }
   .counter { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; margin: 6px 0 10px; font-size: 14px; }
   .counter b { font-size: 17px; }
   .counter .sub { color: var(--ink2); font-size: 13px; }
@@ -457,6 +477,11 @@
     .cdates { width: 100%; }
     .cdates input { flex: 1 1 auto; min-width: 0; }
     .stable button.mini { padding: 4px 6px; font-size: 10.5px; margin: 0 1px; }
+    .quickcard { padding: 10px; }
+    .quickcard .qrow label { flex: 1 1 44%; }
+    .quickcard .qrow label.wide { flex: 1 1 100%; }
+    .quickcard .qrow input { width: 100%; }
+    .quickcard .qrow .btn { flex: 1 1 100%; }
     #sendText { min-height: 240px; font-size: 12.5px; }
     .ctable button.paidbtn { font-size: 10.5px; padding: 4px 7px; }
     .stable { font-size: 12px; }
@@ -726,6 +751,24 @@
   <section class="batchlist" id="batchPanel">
     <h2>الأوردرات المحملة</h2>
     <p class="note">كل أوردر بيطبع لوحده على ورقة A4 فيها نسختين. علم على اللي عايز تطبعه، والأوردرات اللي بتتطبع بتنتقل للأرشيف وبتفضل محفوظة هناك.</p>
+
+    <div class="quickcard">
+      <div class="qhead">
+        <strong>إدخال سريع</strong>
+        <span class="hint">للفاتورة اللي مش مقروءة. املا اللي تعرفه ودوس Enter — الخانة بترجع للكود لوحدها والعملية جاهزة للسطر اللي بعده.</span>
+      </div>
+      <div class="qrow">
+        <label>الكود<input id="qCode" inputmode="numeric" dir="ltr" maxlength="10" autocomplete="off"></label>
+        <label>العميل<input id="qCustomer" autocomplete="off"></label>
+        <label>السيلز<input id="qSeller" list="qSellerList" autocomplete="off"><datalist id="qSellerList"></datalist></label>
+        <label class="wide">الطلب<input id="qParts" placeholder="4 كرسي + 1 ترابيزة" autocomplete="off"></label>
+        <label>الإجمالي<input id="qTotal" inputmode="decimal" dir="ltr" autocomplete="off"></label>
+        <label>الخصم<input id="qDisc" inputmode="decimal" dir="ltr" autocomplete="off"></label>
+        <label>العمولة<input id="qComm" inputmode="decimal" dir="ltr" placeholder="تلقائي" autocomplete="off"></label>
+        <button type="button" class="btn primary" id="qSave">حفظ</button>
+      </div>
+      <div class="qhint" id="qHint"></div>
+    </div>
 
     <div class="counter" id="batchCounter"></div>
 
@@ -2907,6 +2950,7 @@ function parseOrderText(raw) {
   };
 
   var name = "", address = "", total = "", notes = "", code = "", seller = "", delegate = "", shipping = "";
+  var discount = "", calcError = "", commission = "";
   var productBlocks = [];
 
   for (var i = 0; i < rawLines.length; i += 1) {
@@ -2954,6 +2998,18 @@ function parseOrderText(raw) {
     if (!notes) {
       var nt = labelValue(line, ["ملاحظات", "ملاحظة"]);
       if (nt) notes = cleanValue(nt);
+    }
+    if (!discount) {
+      var dsl = labelValue(line, ["الخصم", "خصم"]);
+      if (dsl) { var dsn = dsl.match(/([\d,]+(?:\.\d+)?)/); if (dsn) discount = dsn[1]; }
+    }
+    if (!calcError) {
+      var cel = labelValue(line, ["خطأ حساب", "خطأ الحساب", "خطأ"]);
+      if (cel) { var cen = cel.match(/([\d,]+(?:\.\d+)?)/); if (cen) calcError = cen[1]; }
+    }
+    if (!commission) {
+      var cml = labelValue(line, ["العمولة", "عمولة"]);
+      if (cml) { var cmn = cml.match(/([\d,]+(?:\.\d+)?)/); if (cmn) commission = cmn[1]; }
     }
     if (!shipping) {
       var sh = labelValue(line, ["الشحن", "مصاريف الشحن"]);
@@ -3021,12 +3077,18 @@ function parseOrderText(raw) {
   out.date = parseDate(text);
   out.notes = notes;
   out.shipping = shipping;
+  out.discount = discount;
+  out.calcError = calcError;
+  out.commission = commission;
+  out.commissionManual = !!commission;
 
   ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total"].forEach(function (k) {
     out.found[k] = !!out[k];
   });
   out.found.lines = out.lines.length > 0;
   out.found.notes = !!out.notes;
+  out.found.discount = !!out.discount;
+  out.found.commission = !!out.commission;
   out.ok = out.found.customer || out.found.phone || out.found.address || out.found.lines;
   return out;
 }
@@ -3191,12 +3253,23 @@ function parseOrders(raw) {
 
   function addParsedOrders(list) {
     endEdit();
+    var existing = {};
+    batch.forEach(function (o) { if (o.code) existing[String(o.code).trim()] = true; });
+    var added = 0, skipped = [];
     list.forEach(function (p) {
       var order = cloneOrder(p);
+      var code = String(order.code || "").trim();
+      if (code && existing[code]) { skipped.push(code); return; }
       if (!order.date) order.date = todayIso();
+      if (code) existing[code] = true;
       batch.push(order);
       selected[order.uid] = true;
+      added += 1;
     });
+    if (!added) {
+      showUndo("مفيش حاجة اتضافت — الكود " + skipped.join(" و ") + " موجود في القائمة بالفعل", null);
+      return;
+    }
     saveBatch();
     renderBatchList();
     renderBatchPages();
@@ -3205,8 +3278,78 @@ function parseOrders(raw) {
     $("pasteBody").classList.remove("hasresult");
     $("pasteText").value = "";
     lastParsed = null;
-    showUndo("اتضاف " + list.length + " أوردر للقائمة", null);
+    showUndo("اتضاف " + added + " أوردر للقائمة" +
+      (skipped.length ? " · اتخطى " + skipped.length + " موجود بالفعل (" + skipped.join(", ") + ")" : ""), null);
   }
+
+  function qHint(text, bad) {
+    var box = $("qHint");
+    if (!box) return;
+    box.textContent = text || "";
+    box.classList.toggle("bad", !!bad);
+  }
+
+  function quickSellers() {
+    var list = $("qSellerList");
+    if (!list) return;
+    var names = [];
+    batch.forEach(function (o) {
+      var n = String(o.seller || "").trim();
+      if (n && names.indexOf(n) < 0) names.push(n);
+    });
+    names.sort(function (a, b) { return a.localeCompare(b, "ar"); });
+    list.innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join("");
+  }
+
+  function quickSave() {
+    var code = $("qCode").value.trim();
+    var customer = $("qCustomer").value.trim();
+    var seller = $("qSeller").value.trim();
+    var parts = $("qParts").value.trim();
+    var total = $("qTotal").value.trim();
+    var disc = $("qDisc").value.trim();
+    var comm = $("qComm").value.trim();
+    if (!code && !customer && !parts && !total) { qHint("اكتب الكود أو الإجمالي الأول", true); $("qCode").focus(); return; }
+    if (code) {
+      var clash = batch.some(function (o) { return String(o.code || "").trim() === code; });
+      if (clash) { qHint("الكود " + code + " موجود في القائمة بالفعل — غيّره", true); $("qCode").select(); return; }
+    }
+    var order = blankOrder();
+    order.code = code;
+    order.customer = customer;
+    order.seller = seller;
+    order.total = total;
+    order.discount = disc;
+    order.date = todayIso();
+    if (parts) {
+      var parsed = splitTopPlus(parts).map(parseProductLine).filter(Boolean);
+      order.lines = parsed.length ? parsed : [{ qty: "", name: parts, price: "", notes: "" }];
+    } else {
+      order.lines = [];
+    }
+    if (comm) { order.commission = comm; order.commissionManual = true; }
+    batch.push(order);
+    selected[order.uid] = true;
+    saveBatch();
+    renderBatchList();
+    renderBatchPages();
+    var info = commissionFor(order);
+    ["qCode", "qCustomer", "qSeller", "qParts", "qTotal", "qDisc", "qComm"].forEach(function (id) { $(id).value = ""; });
+    $("qCode").focus();
+    qHint("اتضاف " + (code || "أوردر") + " — العمولة " + fmtNum(info.value) +
+      (isVoid(order) ? "" : "") + (info.manual ? " (بإيدك)" : ""), false);
+  }
+
+  $("qSave").addEventListener("click", quickSave);
+
+  ["qCode", "qCustomer", "qSeller", "qParts", "qTotal", "qDisc", "qComm"].forEach(function (id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") { event.preventDefault(); quickSave(); }
+    });
+    if (id === "qSeller") el.addEventListener("focus", quickSellers);
+  });
 
   $("parseBtn").addEventListener("click", function () {
     var raw = $("pasteText").value;
@@ -3544,6 +3687,7 @@ function parseOrders(raw) {
   loadCommFilters();
   if ($("actorName")) $("actorName").value = actorLabel();
   batch.forEach(function (order) { selected[order.uid] = true; });
+  quickSellers();
   fillForm();
   render();
   renderBlank();

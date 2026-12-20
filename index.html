@@ -813,6 +813,16 @@
   <button type="button" class="atab" id="navSettings">إعدادات</button>
 </nav>
 
+<div class="tabs" hidden>
+  <button type="button" class="tab on" id="tabSingle">أوردر واحد</button>
+  <button type="button" class="tab" id="tabBatch">قائمة الأوردرات <span id="batchCount"></span></button>
+  <button type="button" class="tab" id="tabWeek">عمولات الأسبوع</button>
+  <button type="button" class="tab" id="tabComm">العمولات</button>
+</div>
+
+<main>
+    <div class="storewarn" id="storeWarn" hidden></div>
+  <section class="form" id="formPanel">
 <div class="pastebar" id="pasteBar">
   <div class="pastecard">
     <div class="pastehead">
@@ -833,16 +843,6 @@
   </div>
 </div>
 
-<div class="tabs" hidden>
-  <button type="button" class="tab on" id="tabSingle">أوردر واحد</button>
-  <button type="button" class="tab" id="tabBatch">قائمة الأوردرات <span id="batchCount"></span></button>
-  <button type="button" class="tab" id="tabWeek">عمولات الأسبوع</button>
-  <button type="button" class="tab" id="tabComm">العمولات</button>
-</div>
-
-<main>
-    <div class="storewarn" id="storeWarn" hidden></div>
-  <section class="form" id="formPanel">
     <div class="formacts">
       <button type="button" class="btn primary" id="printBtn">اطبع الفاتورة</button>
       <button type="button" class="btn" id="blankBtn">اطبع ورقة فاضية</button>
@@ -966,8 +966,8 @@
   </section>
 
   <section class="weeklist" id="weekPanel">
-    <h2>عمولات الأسبوع</h2>
-    <p class="note">اكتب كود الأوردر ودوس إضافة — بييجي بالعميل والسيلز والسطور والإجمالي، والعمولة بتتحسب لوحدها. أي كود بتضيفه بيظهر هنا على طول مهما كان تاريخه، والإجمالي وعدد الأوردرات فوق بيجمعوا السطور اللي في القائمة. اللي بتضيفه هنا هو نفسه اللي في تاب العمولات.</p>
+    <h2>الأوردرات</h2>
+    <p class="note">اكتب كود الأوردر فوق ودوس إضافة — بييجي بالعميل والسيلز والإجمالي من الفهرس، والعمولة بتتحسب لوحدها.</p>
 
     <div class="weekcard">
       <div class="wrow">
@@ -3261,7 +3261,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var list = weekOrders();
     body.innerHTML = "";
     if (!list.length) {
-      body.innerHTML = '<tr><td colspan="13" class="cempty">لسه مفيش أوردرات. اكتب كود فوق ودوس إضافة.</td></tr>';
+      body.innerHTML = '<tr><td colspan="13" class="cempty">مفيش أوردرات لسه — اكتب كود الأوردر في الخانة فوق ودوس «إضافة»، وهتلاقي الأوردر هنا جاهز للطباعة.</td></tr>';
     }
     list.forEach(function (order) {
       body.appendChild(commRowEl(order, { deletable: true }));

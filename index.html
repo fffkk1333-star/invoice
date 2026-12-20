@@ -917,12 +917,13 @@
       <div class="cshead">
         <h3>ملفات السيلز</h3>
         <span class="acts">
-          <button type="button" class="btn primary" id="sfPrintAll">اطبع كل السيلرات (صفحة لكل واحدة)</button>
+          <button type="button" class="btn primary" id="sfPrintAll">كل السيلرات في ملف PDF واحد</button>
           <button type="button" class="btn" id="sfCsvAll">CSV فيه كل السيلرات</button>
           <button type="button" class="btn ghost" id="sfClose">اقفل</button>
         </span>
       </div>
-      <p class="cnote">كل سيلز ليها ورقة A4 لوحدها: اسمها والفترة وأوردراتها والإجماليات. «اطبع» بيطلع ورقها بس، و«اطبع كل السيلرات» بيطلع ورقة لكل واحدة في نفس الطبعة، و«CSV» بينزل ملف باسمها تقدر تبعته لها.</p>
+      <p class="cnote">كل سيلز ليها ورقة A4 لوحدها: اسمها والفترة وأوردراتها والإجماليات والتوقيعات. «اطبع» بيطلع ورقها بس، و«CSV» بينزل ملف باسمها تقدر تبعته لها، و«كشف نص» بيفتح كلام جاهز تنسخه في واتساب.</p>
+      <p class="cnote"><strong>ملف واحد لكل السيلرات:</strong> دوس «كل السيلرات في ملف PDF واحد»، وفي نافذة الطباعة اختار <strong>«حفظ كـ PDF»</strong> بدل الطابعة — الملف بينزل باسم «عمولات-الاسبوع-التاريخ.pdf» وفيه صفحة لكل سيلز.</p>
       <table class="stable">
         <thead><tr><th>السيلز</th><th>عدد الأوردرات</th><th>العمولة</th><th>اتدفع</th><th>لسه</th><th>ملف</th></tr></thead>
         <tbody id="sfBody"></tbody>
@@ -3164,7 +3165,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("ssumWrap").innerHTML = names.map(function (name) { return sellerStatementPageHtml(name); }).join("");
     statementScope = "comm";
     document.body.classList.add("ssum");
+    /* the browser names a "Save as PDF" file after the page title */
+    var previousTitle = document.title;
+    document.title = "عمولات-الاسبوع-" + todayIso();
     window.print();
+    document.title = previousTitle;
   }
 
   function renderSellerSheet() {

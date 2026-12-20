@@ -2519,7 +2519,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function renderBatchList() {
     var box = $("batchList");
     box.innerHTML = "";
-    var list = batch.filter(function (order) { return matchOrder(order, filterText); });
+    var list = orderedBatch().filter(function (order) { return matchOrder(order, filterText); });
     if (!batch.length) {
       box.innerHTML = '<p class="empty">مافيش أوردرات محملة. اضغط "أضف أوردر" أو ابعتلي الأوردرات تتحمل في الملف.</p>';
     } else if (!list.length) {
@@ -2803,7 +2803,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function commBase() {
     var searching = !!norm(commFilter);
-    return batch.filter(function (order) {
+    return orderedBatch().filter(function (order) {
       if (!commMatch(order)) return false;
       if (commSeller && sellerName(order) !== commSeller) return false;
       if (!searching && !inCommPeriod(order)) return false;   /* البحث بيدور في كل الفترات */
@@ -2855,12 +2855,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return "من " + weekdayOf(range.from) + " " + printDate(range.from) + " لـ " + weekdayOf(range.to) + " " + printDate(range.to);
   }
 
+  function extraFirstOrder() {
+    var extras = [], normal = [];
+    batch.forEach(function (o) { (o && o.extraBatch ? extras : normal).push(o); });
+    extras.sort(function (a, b) { return (Number(a.extraSeq) || 0) - (Number(b.extraSeq) || 0); });
+    return { extras: extras, normal: normal };
+  }
+
+  function orderedBatch() {
+    var split = extraFirstOrder();
+    return split.extras.concat(split.normal);
+  }
+
   function weekOrders() {
-    /* الأحدث فوق: آخر كود اتضاف بيقعد أول صف في القائمة.
-       الأوردرات اللي جاية من orders-extra.json بتقعد آخر القائمة بترتيب الملف. */
-    var normal = [], extra = [];
-    batch.forEach(function (o) { (o && o.extraBatch ? extra : normal).push(o); });
-    return normal.slice().reverse().concat(extra);
+    /* الدفعة الجديدة فوق بترتيب الملف، وبعدها أوردراته الأحدث فوق */
+    var split = extraFirstOrder();
+    return split.extras.concat(split.normal.slice().reverse());
   }
 
   function listSpanLabel() {

@@ -795,25 +795,32 @@ body.week .weekcard>.wnote{display:none!important}
   .wtable{display:block;width:100%}
   .wtable colgroup,.wtable thead{display:none}
   .wtable tbody{display:block}
-  .wtable tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;background:#fff;
+  .wtable tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;background:#fff;
     border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
   .wtable td{border:0!important;padding:0!important;width:auto!important;font-size:14px;text-align:right;background:transparent!important}
   .wtable td::before{content:attr(data-l);display:block;color:var(--ink2);font-size:11px;margin-bottom:3px;font-weight:400}
-  .wtable td.c{grid-column:1/-1;order:-4;font-size:12px;color:var(--ink2)}
+  .wtable td.c{grid-row:1;grid-column:1/-1;font-size:12px;color:var(--ink2)}
   .wtable td.c::before{content:none}
-  .wtable td.nm{grid-column:1/-1;order:-3;font-size:17px;font-weight:700;line-height:1.3}
+  .wtable td.nm{grid-row:2;grid-column:1/-1;font-size:17px;font-weight:700;line-height:1.35}
   .wtable td.nm::before{content:none}
   .wtable td.nm .sellmini{display:none}
-  .wtable td.tot{order:-2;font-size:18px;font-weight:700}
-  .wtable td.sell{order:-2}
-  .wtable td.parts{grid-column:1/-1}
-  .wtable td.note{grid-column:1/-1}
-  .wtable td.act{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-start;margin-top:2px}
+  .wtable td.tot{grid-row:3;grid-column:1;font-size:18px;font-weight:700}
+  .wtable td.sell{grid-row:3;grid-column:2}
+  .wtable td.date{grid-row:4;grid-column:1}
+  .wtable td.ph{grid-row:4;grid-column:2}
+  .wtable td.parts{grid-row:5;grid-column:1/-1}
+  .wtable td.disc{grid-row:6;grid-column:1}
+  .wtable td.comm{grid-row:6;grid-column:2}
+  .wtable td.st{grid-row:7;grid-column:1}
+  .wtable td.paid{grid-row:7;grid-column:2}
+  .wtable td.note{grid-row:8;grid-column:1/-1}
+  .wtable td.act{grid-row:9;grid-column:1/-1;display:flex;gap:8px;justify-content:flex-start;margin-top:2px}
   .wtable td.act::before{content:none}
   .wtable td.act .reset{width:auto;padding:6px 12px;font-size:13px}
   .wtable .notein,.wtable .cell,.wtable .stsel{width:100%!important;font-size:14px}
-  .wtable td.cempty{grid-column:1/-1;text-align:center;color:var(--ink2);padding:14px 4px!important}
+  .wtable td.cempty{grid-row:1;grid-column:1/-1;text-align:center;color:var(--ink2);padding:14px 4px!important}
   .wtable td.cempty::before{content:none}
+}
 }
   .otime{display:inline-block;margin-right:6px;font-size:11px;color:var(--ink2)}
 </style>

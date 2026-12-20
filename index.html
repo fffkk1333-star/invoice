@@ -2581,7 +2581,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (Array.isArray(data)) incoming = data;
     else if (data && Array.isArray(data.orders)) { incoming = data.orders; batchId = String(data.batchId || ""); }
     else if (data && Array.isArray(data.list)) { incoming = data.list; batchId = String(data.batchId || ""); }
-    if (!incoming || !incoming.length) return;
+    if (!incoming) return;
     var fileBatch = batchId || "extra";
     var applied = appliedBatchId();
     if (applied && applied === fileBatch) return;
@@ -2591,10 +2591,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var snap = extraSnapshot();
       undone = undoBatch(applied, snap);
       if (!snap) batchNote("الدفعة القديمة اتشالت من غير نسخة احتياطية — راجع القايمة");
+      /* the undone rows may come back in a later batch: forget their keys */
+      try {
+        var seen = extraSeen().filter(function (k) { return String(k).indexOf(applied + "|") !== 0; });
+        localStorage.setItem(EXTRA_SEEN_KEY, JSON.stringify(seen));
+      } catch (e) { /* ignore */ }
     }
 
     var pre = batch.map(cloneOrder);
-    mergeExtraList(data);
+    if (incoming.length) {
+      mergeExtraList(data);
+    } else if (applied) {
+      saveBatch();
+      markAccountantNotes();
+      renderBatchList();
+      renderBatchPages();
+      renderComm();
+      renderWeek();
+    }
     saveExtraState({ batchId: fileBatch, savedAt: new Date().toISOString(), snapshot: { batchId: fileBatch, orders: pre } });
 
     var bits = [];

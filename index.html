@@ -815,6 +815,7 @@ body.week .weekcard>.wnote{display:none!important}
   .wtable td.cempty{grid-column:1/-1;text-align:center;color:var(--ink2);padding:14px 4px!important}
   .wtable td.cempty::before{content:none}
 }
+  .otime{display:inline-block;margin-right:6px;font-size:11px;color:var(--ink2)}
 </style>
 </head>
 <body class="locked">
@@ -1512,7 +1513,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   /* ---------- state ---------- */
   var state = {
-    code: "", customer: "", date: "", address: "", phone: "", phone2: "",
+    code: "", customer: "", date: "", time: "", address: "", phone: "", phone2: "",
     delegate: "", seller: "", total: "",
     discount: "", calcError: "", commission: "", commissionManual: false, notes: "",
     lines: [{ qty: "", name: "", price: "", notes: "" },
@@ -3318,6 +3319,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     order.phone = String(hit.phone || "");
     order.seller = String(hit.seller || "");
     order.date = String(hit.date || todayIso()).slice(0, 10);
+    order.time = String(hit.time || "");
+    order.address = String(hit.address || "");
     order.total = String(hit.total == null ? "" : hit.total);
     order.discount = String(hit.discount == null ? "" : hit.discount);
     order.notes = String(hit.notes || "");
@@ -4219,7 +4222,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<td class="c" data-l="الكود">' + esc(order.code || "—") +
           (reasons.length ? '<span class="revtag" title="' + esc(reasons.join(" · ")) + '">⚠</span>' : "") +
           "</td>" +
-        '<td class="date" data-l="التاريخ">' + esc(order.date ? printDate(order.date) : "—") + "</td>" +
+        '<td class="date" data-l="التاريخ">' + esc(order.date ? printDate(order.date) : "—") +
+          (order.time ? '<span class="otime">' + esc(order.time) + "</span>" : "") + "</td>" +
         '<td class="nm" data-cedit="' + order.uid + '" title="افتح الأوردر للتعديل">' + esc(order.customer || "—") +
           '<span class="sellmini">' + esc(order.seller || "") + "</span></td>" +
         '<td class="ph" data-l="الموبايل" dir="ltr">' + esc(order.phone || "—") + "</td>" +

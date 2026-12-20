@@ -700,8 +700,10 @@
   /* marker for orders that came from orders-extra.json */
   tr.extrarow td { background: #fdf7e3; }
   tr.extrarow.voidrow td { background: #f7f4ea; }
-  .extratag { display: inline-block; margin-inline-start: 3px; padding: 0 3px; border-radius: 3px;
-    background: #f0d98a; color: #5a4300; font-size: 8pt; font-weight: 700; vertical-align: middle; }
+  .extratag { display: inline-block; margin-inline-start: 3px; padding: 0 2px; border-radius: 3px;
+    background: #f0d98a; color: #5a4300; font-size: 7.5pt; font-weight: 700; vertical-align: middle; }
+  #weekBody td.date, #commBody td.date { white-space: nowrap; }
+  #weekBody td.c, #commBody td.c { white-space: nowrap; }
   .bcard.extra { border-color: #e8d48a; }
   .summary-page .grand { margin-top: 6mm; display: flex; justify-content: space-between; font-size: 12pt; font-weight: 700; border: 2px solid #111; padding: 3mm 4mm; }
   .summary-page .foot { margin-top: 10mm; display: flex; justify-content: space-between; font-size: 10pt; color: #333; }
@@ -3682,7 +3684,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     tr.innerHTML =
         '<td class="c">' + esc(order.code || "—") +
           (reasons.length ? '<span class="revtag" title="' + esc(reasons.join(" · ")) + '">⚠</span>' : "") +
-          (order.extraBatch ? '<span class="extratag" title="أوردر جاي من ملف الدفعة الجديدة — راجعه واكتب الكود">جديد</span>' : "") + "</td>" +
+          "</td>" +
         '<td class="date">' + esc(order.date ? printDate(order.date) : "—") + "</td>" +
         '<td class="nm" data-cedit="' + order.uid + '" title="افتح الأوردر للتعديل">' + esc(order.customer || "—") +
           '<span class="sellmini">' + esc(order.seller || "") + "</span></td>" +

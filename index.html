@@ -40,7 +40,7 @@
 
   /* ---------- top bar ---------- */
   .topbar {
-    position: sticky; top: 0; z-index: 20;
+    position: static;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 12px 22px; background: #fff; border-bottom: 1px solid var(--line);
     flex-wrap: wrap;
@@ -711,7 +711,7 @@
   .formacts .btn, .weekacts .btn { flex: 1 1 150px; }
   /* ---------- app shell ---------- */
   .whoami { font-size: 13px; color: #666; padding: 4px 10px; border: 1px solid #e3ddd6; border-radius: 999px; }
-  .apptabs { position: sticky; top: 0; z-index: 19; display: grid; grid-template-columns: repeat(4, 1fr);
+  .apptabs { position: static; display: grid; grid-template-columns: repeat(4, 1fr);
     gap: 6px; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); }
   .atab { padding: 11px 6px; border: 1px solid transparent; border-radius: 10px; background: #f6f2ee;
     color: #333; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -823,6 +823,7 @@ body.week .weekcard>.wnote{display:none!important}
 }
 }
   .otime{display:inline-block;margin-right:6px;font-size:11px;color:var(--ink2)}
+  .apphead { position: sticky; top: 0; z-index: 30; background: #fff; box-shadow: 0 1px 0 var(--line); }
 </style>
 </head>
 <body class="locked">
@@ -837,6 +838,7 @@ body.week .weekcard>.wnote{display:none!important}
   </form>
 </div>
 
+<div class="apphead">
 <div class="topbar">
   <div class="brand">فاتورة أوردر<small>ورقة A4 · نسختين: للعميل وللمندوب</small></div>
   <div class="actions">
@@ -851,6 +853,7 @@ body.week .weekcard>.wnote{display:none!important}
   <button type="button" class="atab" id="navFiles">الطباعة والملفات</button>
   <button type="button" class="atab" id="navSettings">إعدادات</button>
 </nav>
+</div>
 
 <div class="tabs" hidden>
   <button type="button" class="tab on" id="tabSingle">أوردر واحد</button>

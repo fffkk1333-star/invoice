@@ -2596,6 +2596,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           target.notes = String(raw.notes == null ? "" : raw.notes);
           target.notesAuto = !!target.notes.trim();
           target.extraTouched = batchId || "extra";
+          /* the batch row keeps its slot at the top of the list, with the new contents */
+          target.extraBatch = batchId || "extra";
+          target.extraSeq = raw.seq != null ? (Number(raw.seq) || 0) : 0;
           updated += 1;
           addedKeys.push(key);
           return;

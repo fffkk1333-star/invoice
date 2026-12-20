@@ -1,0 +1,300 @@
+{
+ "batchId": "b1",
+ "orders": [
+  {
+   "uid": "x1",
+   "code": "3726",
+   "seller": "بسمة سامى",
+   "discount": "0",
+   "customer": "حسن ناصر محروس",
+   "phone": "01094106011",
+   "phone2": "01096955966",
+   "address": "القاهرة - 2 شارع اليوسف برج قصر الأهرام الدور الرابع شقة 12 المريوطية فيصل",
+   "shipping": "95",
+   "total": "1485",
+   "notes": "يفضل التواصل على الرقم ده 01094106011",
+   "lines": [
+    {
+     "qty": "4",
+     "name": "كرسي روتانا - أسود",
+     "price": "1040"
+    },
+    {
+     "qty": "1",
+     "name": "ترابيزة مربعة - أسود",
+     "price": "350"
+    }
+   ],
+   "date": "2026-12-20",
+   "delegate": "",
+   "calcError": "",
+   "commission": "",
+   "commissionManual": false,
+   "status": ""
+  },
+  {
+   "uid": "x2",
+   "code": "1921",
+   "seller": "زينب نادي",
+   "discount": "0",
+   "customer": "عمر شوقي محمد عبدالهادي",
+   "phone": "01210999849",
+   "phone2": "",
+   "address": "القاهرة - 192 النرجس 7 بالتجمع الخامس",
+   "shipping": "120",
+   "total": "1540",
+   "notes": "",
+   "lines": [
+    {
+     "qty": "1",
+     "name": "طقم سلطان بيج بترابيزة مربعة",
+     "price": "1420"
+    },
+    {
+     "qty": "4",
+     "name": "شلت نبيتي",
+     "price": ""
+    }
+   ],
+   "date": "2026-12-20",
+   "delegate": "",
+   "calcError": "",
+   "commission": "",
+   "commissionManual": false,
+   "status": ""
+  },
+  {
+   "uid": "x3",
+   "code": "3759",
+   "replace": true,
+   "seller": "منار بلال",
+   "discount": "125",
+   "customer": "هيام محمد",
+   "phone": "01115466629",
+   "phone2": "",
+   "address": "القاهرة - 2/512 ش شارع الروبي خلف بنزينه توتل الي بعد كشري التحرير شارع النصر المعادي الجديدة",
+   "shipping": "145",
+   "total": "1660",
+   "notes": "الترابيزه تكون مضبوطه وبتنطبق وتتفرد كويس",
+   "lines": [
+    {
+     "qty": "4",
+     "name": "كرسي سكر - بيج",
+     "price": "900"
+    },
+    {
+     "qty": "2",
+     "name": "ترابيزة مدورة - بيج",
+     "price": "500"
+    },
+    {
+     "qty": "3",
+     "name": "شلت - أورنج",
+     "price": "240"
+    },
+    {
+     "qty": "2",
+     "name": "هدية فازة ورد ديكور",
+     "price": ""
+    }
+   ],
+   "date": "2026-12-20",
+   "delegate": "",
+   "calcError": "",
+   "commission": "",
+   "commissionManual": false,
+   "status": ""
+  },
+  {
+   "uid": "x4",
+   "code": "4030",
+   "seller": "رودينا",
+   "discount": "300",
+   "customer": "كمال أحمد",
+   "phone": "01105089925",
+   "phone2": "01104914020",
+   "address": "الجيزة - شارع فيصل الرئيسي جمب مستشفي الحبيب",
+   "shipping": "220",
+   "total": "5670",
+   "notes": "محتاجه انهارده عندو مناسبه",
+   "lines": [
+    {
+     "qty": "20",
+     "name": "كرسي سكر - أسود",
+     "price": "4500"
+    },
+    {
+     "qty": "5",
+     "name": "ترابيزة مدورة - أسود",
+     "price": "1250"
+    }
+   ],
+   "date": "2026-12-20",
+   "delegate": "",
+   "calcError": "",
+   "commission": "",
+   "commissionManual": false,
+   "status": ""
+  },
+  {
+   "uid": "x5",
+   "code": "4029",
+   "seller": "فاطمة عوض",
+   "discount": "15",
+   "customer": "مها صابر",
+   "phone": "01115332228",
+   "phone2": "01118068005",
+   "address": "الجيزة - ١٢ شارع حسان حسين العجوزه الجيزه خلف مستشفى الشرطة",
+   "shipping": "120",
+   "total": "1230",
+   "notes": "ميتأخرش عن 3 ايام",
+   "lines": [
+    {
+     "qty": "6",
+     "name": "كرسي سلطان - بيج",
+     "price": "1125"
+    }
+   ],
+   "date": "2026-12-20",
+   "delegate": "",
+   "calcError": "",
+   "commission": "",
+   "commissionManual": false,
+   "status": ""
+  },
+  {
+   "uid": "x6",
+   "code": "4033",
+   "seller": "شهد عبدالنيي",
+   "discount": "0",
+   "customer": "وهبه",
+   "phone": "01080533801",
+   "phone2": "01022072402",
+   "address": "القاهرة - 20 شارع ابو السعود متفرع من طه حسين النزهه",
+   "shipping": "120",
+   "total": "1370",
+   "notes": "",
+   "lines": [
+    {
+     "qty": "4",
+     "name": "كرسي سكر - أسود",
+     "price": "900"
+    },
+    {
+     "qty": "1",
+     "name": "ترابيزة مربعة - بيج",
+     "price": "350"
+    },
+    {
+     "qty": "1",
+     "name": "هدية فازة ورد ديكور",
+     "price": ""
+    }
+   ],
+   "date": "2026-12-20",
+   "delegate": "",
+   "calcError": "",
+   "commission": "",
+   "commissionManual": false,
+   "status": ""
+  },
+  {
+   "uid": "x7",
+   "code": "4036",
+   "seller": "ميرهان محمد",
+   "discount": "0",
+   "customer": "أحمد محمود عبد الستار",
+   "phone": "01118209999",
+   "phone2": "",
+   "address": "الجيزة - مدخل الشيخ عثمان أمام عمارة ضرائب المبيعات الحوامديه الجيزة",
+   "shipping": "120",
+   "total": "1940",
+   "notes": "",
+   "lines": [
+    {
+     "qty": "7",
+     "name": "كرسي روتانا - أسود",
+     "price": "1820"
+    }
+   ],
+   "date": "2026-12-20",
+   "delegate": "",
+   "calcError": "",
+   "commission": "",
+   "commissionManual": false,
+   "status": ""
+  },
+  {
+   "uid": "x8",
+   "code": "3000",
+   "seller": "كيان محمد",
+   "discount": "0",
+   "customer": "بيشوي جورج",
+   "phone": "01013163522",
+   "phone2": "",
+   "address": "القاهرة النزهة ش ٢٧ الرئيسي برج المصطفى الدور الثالث شقة ١٦",
+   "shipping": "200",
+   "total": "990",
+   "notes": "التسليم ع نهاية الأسبوع",
+   "lines": [
+    {
+     "qty": "2",
+     "name": "كرسي دوبار اسود",
+     "price": "540"
+    },
+    {
+     "qty": "1",
+     "name": "ترابيزة مدورة اسود",
+     "price": "250"
+    }
+   ],
+   "date": "2026-12-20",
+   "delegate": "",
+   "calcError": "",
+   "commission": "",
+   "commissionManual": false,
+   "status": ""
+  },
+  {
+   "uid": "x9",
+   "code": "3770",
+   "seller": "كيان محمد",
+   "discount": "0",
+   "customer": "محمد محمود الرفاعي",
+   "phone": "01095517129",
+   "phone2": "01080036999",
+   "address": "القاهرة - العاشر من رمضان جنب مدرسه فاطمه الزهراء الحي 15",
+   "shipping": "120",
+   "total": "2070",
+   "notes": "لازم التسليم بكره عشان مسافر لو منفعش هيستلم بعد ما يرجع بس حاول بكره السبت",
+   "lines": [
+    {
+     "qty": "4",
+     "name": "كرسي دوبار - أسود",
+     "price": "1080"
+    },
+    {
+     "qty": "1",
+     "name": "ترابيزة مربعة - أسود",
+     "price": "350"
+    },
+    {
+     "qty": "4",
+     "name": "شلت - نبيتي",
+     "price": "320"
+    },
+    {
+     "qty": "4",
+     "name": "شلت ضهر فايبر - نبيتي",
+     "price": "200"
+    }
+   ],
+   "date": "2026-12-20",
+   "delegate": "",
+   "calcError": "",
+   "commission": "",
+   "commissionManual": false,
+   "status": ""
+  }
+ ]
+}

@@ -961,6 +961,16 @@
         <thead><tr><th>السيلز</th><th>عدد الأوردرات</th><th>العمولة</th><th>اتدفع</th><th>لسه</th><th>ملف</th></tr></thead>
         <tbody id="sfBody"></tbody>
       </table>
+      <div class="cunify" id="unifyBox">
+        <div class="cshead">
+          <h3>توحيد الأسماء</h3>
+          <span class="acts">
+            <button type="button" class="btn" id="unifyScan">افحص أسماء السيلز</button>
+          </span>
+        </div>
+        <p class="cnote">لو نفس السيلز مكتوبة بشكلين (خيرى / خيري، ه / ة، مسافة زيادة) هتلاقيها هنا. اختار الاسم الصح ودوس دمج — الدمج بيتحفظ على الجهاز، والكشف والصور والCSV بيستخدموا الاسم الواحد بعد كده. مفيش دمج بيحصل لوحده.</p>
+        <div id="unifyList"></div>
+      </div>
     </div>
     <div class="cfilters">
       <span class="chip rev" id="weekRevChip" title="سطور محتاجة مراجعة: خصم من غير سبب مكتوب، أو عمولة متعددة بإيدك">محتاج مراجعة <b id="weekRevCount">0</b></span>
@@ -1773,6 +1783,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   $("sfPrintAll").addEventListener("click", downloadSellerPdf);
   $("sfImgAll").addEventListener("click", downloadSellerImages);
+  $("unifyScan").addEventListener("click", renderUnify);
+  $("unifyList").addEventListener("click", function (event) {
+    var mergeBtn = event.target.closest ? event.target.closest("[data-umerge]") : null;
+    if (mergeBtn) { mergeNames(Number(mergeBtn.getAttribute("data-umerge"))); return; }
+    var undoBtn = event.target.closest ? event.target.closest("[data-unmap]") : null;
+    if (undoBtn) {
+      var map = sellerMap();
+      delete map[undoBtn.getAttribute("data-unmap")];
+      saveSellerMap(map);
+      renderUnify();
+      renderSellerFiles();
+      renderWeek();
+      renderComm();
+    }
+  });
 
   $("sfCsvAll").addEventListener("click", function () {
     commissionsCsv(weekOrders(), "كل-السيلرات-" + todayIso(), "");
@@ -2929,8 +2954,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       .trim();
   }
 
+  var SELLER_MAP_KEY = "invoice.seller.map.v1";
+  var sellerMapCache = null;
+
+  function sellerMap() {
+    if (sellerMapCache) return sellerMapCache;
+    try {
+      var raw = localStorage.getItem(SELLER_MAP_KEY);
+      var data = raw ? JSON.parse(raw) : {};
+      sellerMapCache = (data && typeof data === "object") ? data : {};
+    } catch (e) { sellerMapCache = {}; }
+    return sellerMapCache;
+  }
+
+  function saveSellerMap(map) {
+    sellerMapCache = map || {};
+    try { localStorage.setItem(SELLER_MAP_KEY, JSON.stringify(sellerMapCache)); } catch (e) { /* ignore */ }
+  }
+
+  function looseKey(name) {
+    return cleanName(name)
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+      .replace(/\u0649/g, "\u064A")
+      .replace(/\u0629/g, "\u0647")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function sellerName(order) {
-    return cleanName(order && order.seller);
+    var name = cleanName(order && order.seller);
+    if (!name) return "";
+    var map = sellerMap();
+    return map[name] || name;
   }
 
   function commMatch(order) {
@@ -3457,6 +3513,85 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (o.paid) out.paid += value; else out.due += value;
     });
     return out;
+  }
+
+  function sellerSpellings() {
+    var counts = {};
+    weekOrders().forEach(function (o) {
+      var raw = cleanName(o && o.seller);
+      if (!raw) return;
+      var name = sellerName(o);
+      if (!counts[name]) counts[name] = 0;
+      counts[name] += 1;
+    });
+    return counts;
+  }
+
+  function nameGroups() {
+    var counts = sellerSpellings();
+    var groups = {};
+    Object.keys(counts).forEach(function (name) {
+      var key = looseKey(name);
+      if (!groups[key]) groups[key] = [];
+      groups[key].push({ name: name, count: counts[name] });
+    });
+    var out = [];
+    Object.keys(groups).forEach(function (key) {
+      if (groups[key].length > 1) out.push({ key: key, names: groups[key].sort(function (a, b) { return b.count - a.count; }) });
+    });
+    out.sort(function (a, b) { return b.names[0].count - a.names[0].count; });
+    return out;
+  }
+
+  function renderUnify() {
+    var box = $("unifyList");
+    if (!box) return;
+    var groups = nameGroups();
+    var map = sellerMap();
+    var mapped = Object.keys(map);
+    var html = "";
+    if (mapped.length) {
+      html += '<div class="umaps"><strong>مدمج عندك:</strong> ' + mapped.map(function (from) {
+        return '<span class="umap">' + esc(from) + " ← " + esc(map[from]) +
+          ' <button type="button" class="reset" data-unmap="' + esc(from) + '" title="ارجع الاسم زي ما كان">↺</button></span>';
+      }).join(" ") + "</div>";
+    }
+    if (!groups.length) {
+      html += '<p class="cnote">مفيش اسمين متشابهين في القايمة دلوقتي.</p>';
+      box.innerHTML = html;
+      return;
+    }
+    html += groups.map(function (g, gi) {
+      return '<div class="ugroup"><div class="utitle">نفس الاسم مكتوب ' + g.names.length + ' طرق:</div>' +
+        g.names.map(function (n, ni) {
+          return '<label class="uopt"><input type="radio" name="ug' + gi + '" value="' + esc(n.name) + '"' + (ni === 0 ? " checked" : "") + ">" +
+            esc(n.name) + ' <span class="ucount">(' + n.count + " اوردر)</span></label>";
+        }).join("") +
+        '<button type="button" class="btn primary" data-umerge="' + gi + '">دمج في الاسم المختار</button></div>';
+    }).join("");
+    box.innerHTML = html;
+    window.__unifyGroups = groups;
+  }
+
+  function mergeNames(gi) {
+    var groups = window.__unifyGroups || [];
+    var group = groups[gi];
+    if (!group) return;
+    var chosen = document.querySelector('input[name="ug' + gi + '"]:checked');
+    if (!chosen) return;
+    var target = chosen.value;
+    var map = sellerMap();
+    var changed = 0;
+    group.names.forEach(function (n) {
+      if (n.name !== target) { map[n.name] = target; changed += 1; }
+    });
+    if (!changed) return;
+    saveSellerMap(map);
+    renderUnify();
+    renderSellerFiles();
+    renderWeek();
+    renderComm();
+    showUndo("اتوحد " + changed + " اسم على «" + target + "» — الدمج محفوظ على جهازك", null);
   }
 
   function renderSellerFiles() {

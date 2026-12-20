@@ -949,6 +949,7 @@
         <h3>ملفات السيلز</h3>
         <span class="acts">
           <button type="button" class="btn primary" id="sfPrintAll">نزّل ملف PDF لكل السيلرات</button>
+          <button type="button" class="btn" id="sfImgAll">نزّل صور السيلرات</button>
           <button type="button" class="btn" id="sfCsvAll">CSV فيه كل السيلرات</button>
           <button type="button" class="btn ghost" id="sfClose">اقفل</button>
         </span>
@@ -1771,6 +1772,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
   $("sfPrintAll").addEventListener("click", downloadSellerPdf);
+  $("sfImgAll").addEventListener("click", downloadSellerImages);
 
   $("sfCsvAll").addEventListener("click", function () {
     commissionsCsv(weekOrders(), "كل-السيلرات-" + todayIso(), "");
@@ -2916,8 +2918,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return out;
   }
 
+  /* seller names: drop zero-width/format characters, collapse spaces, trim.
+     Without this a name holding only an invisible character becomes its own seller
+     and prints a nameless statement page. */
+  function cleanName(value) {
+    return String(value == null ? "" : value)
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u00AD\u061C]/g, "")
+      .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function sellerName(order) {
-    return String((order && order.seller) || "").trim();
+    return cleanName(order && order.seller);
   }
 
   function commMatch(order) {
@@ -3568,6 +3581,124 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!note) return;
     note.textContent = text || "";
     note.hidden = !text;
+  }
+
+  /* ---------- ZIP writer (stored, UTF-8 names) for the per-seller images ---------- */
+  var crcTable = null;
+  function crc32(bytes) {
+    if (!crcTable) {
+      crcTable = new Uint32Array(256);
+      for (var n = 0; n < 256; n += 1) {
+        var c = n;
+        for (var k = 0; k < 8; k += 1) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i += 1) crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildZip(files) {
+    var enc = new TextEncoder();
+    var now = new Date();
+    var dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() / 2) & 31);
+    var dosDate = (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+    var chunks = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var nameBytes = enc.encode(f.name);
+      var data = f.bytes;
+      var crc = crc32(data);
+      var local = new Uint8Array(30 + nameBytes.length);
+      var dv = new DataView(local.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true);
+      dv.setUint16(10, dosTime, true);
+      dv.setUint16(12, dosDate, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, data.length, true);
+      dv.setUint32(22, data.length, true);
+      dv.setUint16(26, nameBytes.length, true);
+      local.set(nameBytes, 30);
+      chunks.push(local, data);
+      var cen = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(cen.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint32(42, offset, true);
+      cen.set(nameBytes, 46);
+      central.push(cen);
+      offset += local.length + data.length;
+    });
+    var centralSize = central.reduce(function (a, c) { return a + c.length; }, 0);
+    var end = new Uint8Array(22);
+    var ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    var all = chunks.concat(central, [end]);
+    var total = all.reduce(function (a, p) { return a + p.length; }, 0);
+    var out = new Uint8Array(total), pos = 0;
+    all.forEach(function (p) { out.set(p, pos); pos += p.length; });
+    return out;
+  }
+
+  function downloadSellerImages() {
+    var names = sellerNamesInList();
+    if (!names.length) { showUndo("مفيش سيلز في القائمة", null); return; }
+    var cssText = pdfCssText();
+    statementScope = "week";
+    sheetPeriod = "عمولات القائمة · " + listSpanLabel();
+    var holder = document.createElement("div");
+    holder.style.cssText = "position:fixed;left:-99999px;top:0;width:794px;background:#fff;";
+    holder.innerHTML = names.map(function (name) { return sellerStatementPageHtml(name); }).join("");
+    statementScope = "comm";
+    document.body.appendChild(holder);
+    var nodes = holder.querySelectorAll(".summary-page");
+    var files = [];
+    setPdfNote("بنجهز الصور… 0 من " + nodes.length);
+    var chain = Promise.resolve();
+    Array.prototype.forEach.call(nodes, function (node, index) {
+      chain = chain.then(function () {
+        return rasterizePage(node, cssText, 2).then(function (canvas) {
+          var dataUrl = canvas.toDataURL("image/png");
+          var bin = atob(dataUrl.split(",")[1]);
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+          files.push({ name: safeFileName(names[index]) + ".png", bytes: bytes });
+          setPdfNote("بنجهز الصور… " + files.length + " من " + nodes.length);
+        });
+      });
+    });
+    chain.then(function () {
+      var zip = buildZip(files);
+      var blob = new Blob([zip], { type: "application/zip" });
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "صور-السيلرات-" + todayIso() + ".zip";
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(function () { URL.revokeObjectURL(link.href); if (link.parentNode) link.parentNode.removeChild(link); }, 2000);
+      if (holder.parentNode) holder.parentNode.removeChild(holder);
+      setPdfNote("");
+      showUndo("اتنزل ملف فيه " + files.length + " صورة — صورة لكل سيلز", null);
+    }).catch(function () {
+      if (holder.parentNode) holder.parentNode.removeChild(holder);
+      setPdfNote("");
+      showUndo("حصلت مشكلة في تجهيز الصور — جرّب تاني", null);
+    });
   }
 
   function downloadSellerPdf() {

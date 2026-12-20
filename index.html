@@ -706,6 +706,33 @@
   #weekBody td.c, #commBody td.c { white-space: nowrap; }
   .bcard.extra { border-color: #e8d48a; }
   .summary-page .grand { margin-top: 6mm; display: flex; justify-content: space-between; font-size: 12pt; font-weight: 700; border: 2px solid #111; padding: 3mm 4mm; }
+  .formacts, .weekacts { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+  .weekacts { position: sticky; top: 52px; z-index: 8; background: #fff; padding: 8px 0; }
+  .formacts .btn, .weekacts .btn { flex: 1 1 150px; }
+  /* ---------- app shell ---------- */
+  .whoami { font-size: 13px; color: #666; padding: 4px 10px; border: 1px solid #e3ddd6; border-radius: 999px; }
+  .apptabs { position: sticky; top: 0; z-index: 19; display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 6px; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+  .atab { padding: 11px 6px; border: 1px solid transparent; border-radius: 10px; background: #f6f2ee;
+    color: #333; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .atab.on { background: #111; color: #fff; border-color: #111; }
+  .fileslist, .settingslist { padding: 4px 0 40px; }
+  .fileslist h2, .settingslist h2 { margin: 6px 0 10px; font-size: 18px; }
+  .filesrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .filesrow .btn { flex: 1 1 180px; }
+  .setcard { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
+  .setcard h3 { margin: 0 0 8px; font-size: 15px; }
+  .setcard .btn { margin: 4px 6px 4px 0; }
+  body.files main > section:not(#filesPanel) { display: none; }
+  body.files #filesPanel { display: block; }
+  body.settings main > section:not(#settingsPanel) { display: none; }
+  body.settings #settingsPanel { display: block; }
+  @media (max-width: 720px) {
+    .atab { font-size: 12px; padding: 10px 4px; }
+    .apptabs { padding: 8px 8px; gap: 4px; }
+    .topbar { padding: 10px 12px; }
+  }
+
   /* ---------- login gate ---------- */
   #gate { position: fixed; inset: 0; z-index: 9999; background: #f7f4f0; display: flex;
     align-items: center; justify-content: center; padding: 20px; }
@@ -774,11 +801,17 @@
 <div class="topbar">
   <div class="brand">فاتورة أوردر<small>ورقة A4 · نسختين: للعميل وللمندوب</small></div>
   <div class="actions">
-    <button type="button" class="btn primary" id="printBtn">اطبع الفاتورة</button>
-    <button type="button" class="btn" id="blankBtn">اطبع ورقة فاضية</button>
-    <button type="button" class="btn ghost" id="clearBtn">امسح البيانات</button>
+    <span class="whoami" id="whoami">admin</span>
+    <button type="button" class="btn ghost" id="logoutBtn">خروج</button>
   </div>
 </div>
+
+<nav class="apptabs" id="appTabs">
+  <button type="button" class="atab" id="navAdd">إضافة أوردر</button>
+  <button type="button" class="atab on" id="navOrders">الأوردرات</button>
+  <button type="button" class="atab" id="navFiles">الطباعة والملفات</button>
+  <button type="button" class="atab" id="navSettings">إعدادات</button>
+</nav>
 
 <div class="pastebar" id="pasteBar">
   <div class="pastecard">
@@ -800,7 +833,7 @@
   </div>
 </div>
 
-<div class="tabs">
+<div class="tabs" hidden>
   <button type="button" class="tab on" id="tabSingle">أوردر واحد</button>
   <button type="button" class="tab" id="tabBatch">قائمة الأوردرات <span id="batchCount"></span></button>
   <button type="button" class="tab" id="tabWeek">عمولات الأسبوع</button>
@@ -810,6 +843,11 @@
 <main>
     <div class="storewarn" id="storeWarn" hidden></div>
   <section class="form" id="formPanel">
+    <div class="formacts">
+      <button type="button" class="btn primary" id="printBtn">اطبع الفاتورة</button>
+      <button type="button" class="btn" id="blankBtn">اطبع ورقة فاضية</button>
+      <button type="button" class="btn ghost" id="clearBtn">امسح البيانات</button>
+    </div>
     <div class="editbar" id="editBar">
       <span id="editLabel">بتعدل أوردر</span>
       <span class="acts">
@@ -945,6 +983,10 @@
         <input type="file" id="ordersImportFile" accept=".json,application/json" hidden>
       </div>
       <p class="wnote">الملف اللي بينزل من «احفظ نسخة على جهازك» هو اللي بيحمي قائمتك — احتفظ بيه بره المتصفح، ولو القائمة ضاعت ارجعها بـ«ارجع نسخة».</p>
+      <div class="weekacts">
+        <button type="button" class="btn primary" id="weekPrintAll">اطبع كل الأوردرات</button>
+        <button type="button" class="btn" id="weekToFiles">ملفات السيلز</button>
+      </div>
       <div class="wmsg" id="weekMsg"></div>
       <p class="wnote" id="extraNote" hidden></p>
       <p class="wmeta" id="weekMeta"></p>
@@ -1118,6 +1160,36 @@
           <span id="sendHint" class="sendhint"></span>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="fileslist" id="filesPanel">
+    <h2>الطباعة والملفات</h2>
+    <p class="note">كل حاجة بتطلع من القايمة اللي في تاب الأوردرات: كشف لكل سيلز على ورقة A4، أو صور جاهزة تبعتها على واتساب.</p>
+    <div class="filesrow">
+      <button type="button" class="btn primary" id="sfPrintAll2">نزّل ملف PDF لكل السيلرات</button>
+      <button type="button" class="btn" id="sfImgAll2">نزّل صور السيلرات</button>
+      <button type="button" class="btn" id="sfCsvAll2">CSV فيه كل السيلرات</button>
+    </div>
+    <p class="note">PDF: صفحة A4 لكل سيلز، اسم الملف «عمولات-الاسبوع-التاريخ.pdf». الصور: ملف ZIP فيه صورة لكل سيلز باسمها. CSV: جدول تفتحه على الكمبيوتر.</p>
+    <div id="filesHost"></div>
+  </section>
+
+  <section class="settingslist" id="settingsPanel">
+    <h2>إعدادات</h2>
+    <div class="setcard">
+      <h3>نسخة احتياطية</h3>
+      <p class="note">الملف اللي بينزل من «احفظ نسخة» بتحتفظ بيه بره المتصفح، ولو القايمة ضاعت ترجعها بيه.</p>
+      <div id="settingsBackup"></div>
+    </div>
+    <div class="setcard">
+      <h3>القايمة</h3>
+      <p class="note">تفضي القايمة أو ترجع الدفعة اللي نزلت من الملف.</p>
+      <div id="settingsList"></div>
+    </div>
+    <div class="setcard">
+      <h3>أسماء السيلز</h3>
+      <div id="settingsNames"></div>
     </div>
   </section>
 
@@ -1621,6 +1693,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     hideUndo();
   });
 
+  $("navAdd").addEventListener("click", function () { setMode("single"); });
+  $("navOrders").addEventListener("click", function () { setMode("week"); });
+  $("navFiles").addEventListener("click", function () { setMode("files"); });
+  $("navSettings").addEventListener("click", function () { setMode("settings"); });
+  $("logoutBtn").addEventListener("click", function () {
+    try { localStorage.removeItem("invoice.auth.v1"); } catch (e) { /* ignore */ }
+    location.reload();
+  });
+  $("weekPrintAll").addEventListener("click", function () { printOrders(batch.slice()); });
+  $("weekToFiles").addEventListener("click", function () { setMode("files"); });
+  $("sfPrintAll2").addEventListener("click", function () { downloadSellerPdf(); });
+  $("sfImgAll2").addEventListener("click", function () { downloadSellerImages(); });
+  $("sfCsvAll2").addEventListener("click", function () { $("sfCsvAll").click(); });
   $("tabSingle").addEventListener("click", function () { setMode("single"); });
   $("tabBatch").addEventListener("click", function () { setMode("batch"); });
   $("tabComm").addEventListener("click", function () { setMode("comm"); });
@@ -4281,6 +4366,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.body.classList.toggle("batch", next === "batch");
     document.body.classList.toggle("comm", next === "comm");
     document.body.classList.toggle("week", next === "week");
+    document.body.classList.toggle("files", next === "files");
+    document.body.classList.toggle("settings", next === "settings");
+    $("navAdd").classList.toggle("on", next === "single");
+    $("navOrders").classList.toggle("on", next === "week");
+    $("navFiles").classList.toggle("on", next === "files");
+    $("navSettings").classList.toggle("on", next === "settings");
+    if (next === "files" && $("sellerFiles")) { $("sellerFiles").hidden = false; renderSellerFiles(); }
     $("tabSingle").classList.toggle("on", next === "single");
     $("tabBatch").classList.toggle("on", next === "batch");
     $("tabComm").classList.toggle("on", next === "comm");
@@ -5372,7 +5464,16 @@ function parseOrders(raw) {
   renderArchive();
   renderComm();
   renderWeek();
-  setMode("single");
+  if ($("filesHost") && $("sellerFiles")) { $("filesHost").appendChild($("sellerFiles")); $("sellerFiles").hidden = false; }
+  if ($("filesHost") && $("sfOpen")) { $("filesHost").appendChild($("sfOpen")); $("sfOpen").hidden = true; }
+  ["backupBtn", "restoreBtn", "restoreFile"].forEach(function (id) {
+    if ($(id) && $("settingsBackup")) $("settingsBackup").appendChild($(id));
+  });
+  ["rollbackBtn", "emptyListBtn", "ordersImportBtn", "ordersImportFile"].forEach(function (id) {
+    if ($(id) && $("settingsList")) $("settingsList").appendChild($(id));
+  });
+  if ($("unifyBox") && $("settingsNames")) $("settingsNames").appendChild($("unifyBox"));
+  setMode("week");
   loadExtraOrders();
   lockUi();
   tryStoredSession().then(function (ok) {

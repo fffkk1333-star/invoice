@@ -689,13 +689,14 @@
   .summary-page table.stmt th:nth-child(2), .summary-page table.stmt td:nth-child(2) { width: 9%; }
   .summary-page table.stmt th:nth-child(3), .summary-page table.stmt td:nth-child(3) { width: 10%; }
   .summary-page table.stmt th:nth-child(4), .summary-page table.stmt td:nth-child(4) { width: 14%; }
-  .summary-page table.stmt th:nth-child(5), .summary-page table.stmt td:nth-child(5) { width: 16%; }
+  .summary-page table.stmt th:nth-child(5), .summary-page table.stmt td:nth-child(5) { width: 13%; }
   .summary-page table.stmt th:nth-child(6), .summary-page table.stmt td:nth-child(6) { width: 9%; }
   .summary-page table.stmt th:nth-child(7), .summary-page table.stmt td:nth-child(7) { width: 7%; }
   .summary-page table.stmt th:nth-child(8), .summary-page table.stmt td:nth-child(8) { width: 15%; }
   .summary-page table.stmt th:nth-child(9), .summary-page table.stmt td:nth-child(9) { width: 7%; }
-  .summary-page table.stmt th:nth-child(10), .summary-page table.stmt td:nth-child(10) { width: 9%; }
+  .summary-page table.stmt th:nth-child(10), .summary-page table.stmt td:nth-child(10) { width: 12%; }
   .summary-page table.stmt td.reason { font-size: 8.5pt; line-height: 1.35; word-break: break-word; }
+  .summary-page table.stmt td.paidcell { white-space: nowrap; font-size: 8.5pt; overflow: hidden; }
   .summary-page .grand { margin-top: 6mm; display: flex; justify-content: space-between; font-size: 12pt; font-weight: 700; border: 2px solid #111; padding: 3mm 4mm; }
   .summary-page .foot { margin-top: 10mm; display: flex; justify-content: space-between; font-size: 10pt; color: #333; }
   .summary-page + .summary-page { break-before: page; page-break-before: always; }
@@ -3116,7 +3117,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         "<td>" + (numOf(o.discount) ? fmtNum(numOf(o.discount)) : "-") + "</td>" +
         '<td class="name reason">' + esc(reason || "-") + "</td>" +
         "<td>" + (voided ? statusLabel(o) : fmtNum(info.value)) + "</td>" +
-        "<td>" + (voided ? "مستثنى" : (o.paid ? "✓ " + shortDate(o.paid) : "لسه")) + "</td></tr>";
+        '<td class="paidcell">' + (voided ? "مستثنى" : (o.paid ? "✓ " + shortDate(o.paid) : "لسه")) + "</td></tr>";
     }).join("");
     return '<div class="summary-page">' +
         '<div class="shead"><div class="n">' + esc(BRAND.name) + '</div><div class="s">' + esc(BRAND.sub) + "</div></div>" +

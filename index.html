@@ -393,6 +393,10 @@
   .weekcard .wmsg.ok { color: #1f6b52; }
   .weekcard .wmsg.bad { color: #a8412f; }
   .weekcard .wmsg.warn { color: #8a6a12; }
+  .weekcard .wnote {
+    margin: 10px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--ink2);
+    background: #f7f6f6; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  }
   .weekcard .wmeta { margin: 4px 0 0; font-size: 12.5px; color: var(--ink2); }
   .weekcard .wquick { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
   .weekcard .qrow { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
@@ -885,10 +889,11 @@
         <input id="weekCode" class="wcode" inputmode="numeric" dir="ltr" placeholder="كود الأوردر" autocomplete="off" maxlength="10">
         <button type="button" class="btn primary wadd" id="weekAdd">إضافة</button>
         <button type="button" class="btn wfiles" id="sfOpen">ملفات السيلز</button>
-        <button type="button" class="btn wfiles" id="backupBtn">احفظ نسخة</button>
+        <button type="button" class="btn wfiles" id="backupBtn">احفظ نسخة على جهازك</button>
         <button type="button" class="btn wfiles" id="restoreBtn">ارجع نسخة</button>
         <input type="file" id="restoreFile" accept=".json,application/json" hidden>
       </div>
+      <p class="wnote">الملف اللي بينزل من «احفظ نسخة على جهازك» هو اللي بيحمي قائمتك — احتفظ بيه بره المتصفح، ولو القائمة ضاعت ارجعها بـ«ارجع نسخة».</p>
       <div class="wmsg" id="weekMsg"></div>
       <p class="wmeta" id="weekMeta"></p>
 
@@ -917,13 +922,14 @@
       <div class="cshead">
         <h3>ملفات السيلز</h3>
         <span class="acts">
-          <button type="button" class="btn primary" id="sfPrintAll">كل السيلرات في ملف PDF واحد</button>
+          <button type="button" class="btn primary" id="sfPrintAll">نزّل ملف PDF لكل السيلرات</button>
           <button type="button" class="btn" id="sfCsvAll">CSV فيه كل السيلرات</button>
           <button type="button" class="btn ghost" id="sfClose">اقفل</button>
         </span>
       </div>
       <p class="cnote">كل سيلز ليها ورقة A4 لوحدها: اسمها والفترة وأوردراتها والإجماليات والتوقيعات. «اطبع» بيطلع ورقها بس، و«CSV» بينزل ملف باسمها تقدر تبعته لها، و«كشف نص» بيفتح كلام جاهز تنسخه في واتساب.</p>
-      <p class="cnote"><strong>ملف واحد لكل السيلرات:</strong> دوس «كل السيلرات في ملف PDF واحد»، وفي نافذة الطباعة اختار <strong>«حفظ كـ PDF»</strong> بدل الطابعة — الملف بينزل باسم «عمولات-الاسبوع-التاريخ.pdf» وفيه صفحة لكل سيلز.</p>
+      <p class="cnote"><strong>ملف واحد لكل السيلرات:</strong> دوس «نزّل ملف PDF لكل السيلرات» — الملف بينزل على طول من غير نافذة طباعة، باسم «عمولات-الاسبوع-التاريخ.pdf»، وفيه صفحة A4 لكل سيلز.</p>
+      <p class="cnote" id="pdfNote" hidden></p>
       <table class="stable">
         <thead><tr><th>السيلز</th><th>عدد الأوردرات</th><th>العمولة</th><th>اتدفع</th><th>لسه</th><th>ملف</th></tr></thead>
         <tbody id="sfBody"></tbody>
@@ -1719,7 +1725,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderComm();
   });
 
-  $("sfPrintAll").addEventListener("click", function () { printSellerPages(sellerNamesInList()); });
+  $("sfPrintAll").addEventListener("click", downloadSellerPdf);
 
   $("sfCsvAll").addEventListener("click", function () {
     commissionsCsv(weekOrders(), "كل-السيلرات-" + todayIso(), "");
@@ -3156,6 +3162,152 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<button type="button" class="mini" data-sfcsv="' + esc(name) + '">CSV</button>' +
         '<button type="button" class="mini" data-sftext="' + esc(name) + '">كشف نص</button></td></tr>';
     }).join("");
+  }
+
+  function pdfCssText() {
+    var out = [];
+    Array.prototype.forEach.call(document.querySelectorAll("style"), function (tag) {
+      if (tag.textContent) out.push(tag.textContent);
+    });
+    return out.join("\n");
+  }
+
+  function rasterizePage(node, cssText, scale) {
+    var w = 794, base = 1123;                  /* A4 at 96dpi */
+    var clone = node.cloneNode(true);
+    clone.style.width = w + "px";
+    clone.style.minHeight = base + "px";
+    clone.style.margin = "0";
+    clone.style.boxShadow = "none";
+    /* measure the real height so a seller with many orders is never cut off */
+    var ruler = document.createElement("div");
+    ruler.style.cssText = "position:fixed;left:-99999px;top:0;width:" + w + "px;background:#fff;";
+    ruler.appendChild(clone);
+    document.body.appendChild(ruler);
+    var measured = Math.max(base, Math.ceil(clone.getBoundingClientRect().height));
+    ruler.parentNode.removeChild(ruler);
+    var h = measured;
+    var html = '<div xmlns="http://www.w3.org/1999/xhtml" style="direction:rtl">' +
+      "<style>" + cssText + "</style>" + clone.outerHTML + "</div>";
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' +
+      '<foreignObject width="100%" height="100%">' + html + "</foreignObject></svg>";
+    var url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas);
+      };
+      img.onerror = function () { reject(new Error("raster")); };
+      img.src = url;
+    });
+  }
+
+  function dataUrlToBytes(url) {
+    var bin = atob(String(url).split(",")[1] || "");
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  /* minimal PDF writer: one JPEG per A4 page */
+  function buildPdf(images) {
+    var enc = new TextEncoder();
+    var parts = [], offsets = [], length = 0;
+    function push(chunk) {
+      var bytes = typeof chunk === "string" ? enc.encode(chunk) : chunk;
+      parts.push(bytes);
+      length += bytes.length;
+    }
+    function obj(num, body) { offsets[num] = length; push(num + " 0 obj\n" + body + "\nendobj\n"); }
+    var pageW = 595.28, pageH = 841.89, count = images.length;
+    push("%PDF-1.4\n");
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    var kids = [];
+    for (var k = 0; k < count; k += 1) kids.push((3 + k * 3) + " 0 R");
+    obj(2, "<< /Type /Pages /Count " + count + " /Kids [" + kids.join(" ") + "] >>");
+    for (var i = 0; i < count; i += 1) {
+      var image = images[i];
+      var pageNum = 3 + i * 3, contentNum = 4 + i * 3, imageNum = 5 + i * 3;
+      obj(pageNum, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageW + " " + pageH +
+        "] /Resources << /XObject << /Im0 " + imageNum + " 0 R >> >> /Contents " + contentNum + " 0 R >>");
+      var fit = Math.min(pageW / image.w, pageH / image.h);
+      var drawW = image.w * fit, drawH = image.h * fit;
+      var drawX = (pageW - drawW) / 2, drawY = (pageH - drawH) / 2;
+      var stream = "q\n" + drawW.toFixed(2) + " 0 0 " + drawH.toFixed(2) + " " +
+        drawX.toFixed(2) + " " + drawY.toFixed(2) + " cm\n/Im0 Do\nQ\n";
+      obj(contentNum, "<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream");
+      offsets[imageNum] = length;
+      push(imageNum + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + image.w + " /Height " + image.h +
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + image.bytes.length + " >>\nstream\n");
+      push(image.bytes);
+      push("\nendstream\nendobj\n");
+    }
+    var xrefAt = length;
+    var total = 3 + count * 3;
+    var xref = "xref\n0 " + total + "\n0000000000 65535 f \n";
+    for (var j = 1; j < total; j += 1) xref += ("0000000000" + (offsets[j] || 0)).slice(-10) + " 00000 n \n";
+    push(xref);
+    push("trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xrefAt + "\n%%EOF\n");
+    var out = new Uint8Array(length), at = 0;
+    parts.forEach(function (part) { out.set(part, at); at += part.length; });
+    return out;
+  }
+
+  function setPdfNote(text) {
+    var note = $("pdfNote");
+    if (!note) return;
+    note.textContent = text || "";
+    note.hidden = !text;
+  }
+
+  function downloadSellerPdf() {
+    var names = sellerNamesInList();
+    if (!names.length) { showUndo("مفيش سيلز في القائمة", null); return; }
+    var cssText = pdfCssText();
+    statementScope = "week";
+    sheetPeriod = "عمولات القائمة · " + listSpanLabel();
+    var holder = document.createElement("div");
+    holder.style.cssText = "position:fixed;left:-99999px;top:0;width:794px;background:#fff;";
+    holder.innerHTML = names.map(function (name) { return sellerStatementPageHtml(name); }).join("");
+    statementScope = "comm";
+    document.body.appendChild(holder);
+    var nodes = holder.querySelectorAll(".summary-page");
+    var images = [];
+    setPdfNote("بنجهز الملف… 0 من " + nodes.length);
+    var chain = Promise.resolve();
+    Array.prototype.forEach.call(nodes, function (node, index) {
+      chain = chain.then(function () {
+        return rasterizePage(node, cssText, 2).then(function (canvas) {
+          images.push({ bytes: dataUrlToBytes(canvas.toDataURL("image/jpeg", 0.82)), w: canvas.width, h: canvas.height });
+          setPdfNote("بنجهز الملف… " + images.length + " من " + nodes.length);
+        });
+      });
+    });
+    chain.then(function () {
+      var bytes = buildPdf(images);
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "عمولات-الاسبوع-" + todayIso() + ".pdf";
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(function () { URL.revokeObjectURL(link.href); if (link.parentNode) link.parentNode.removeChild(link); }, 2000);
+      if (holder.parentNode) holder.parentNode.removeChild(holder);
+      setPdfNote("");
+      showUndo("اتنزل ملف PDF فيه " + images.length + " صفحة — صفحة لكل سيلز", null);
+    }).catch(function () {
+      if (holder.parentNode) holder.parentNode.removeChild(holder);
+      setPdfNote("");
+      showUndo("حصلت مشكلة في تجهيز الملف — جرّب تاني", null);
+    });
   }
 
   function printSellerPages(names) {

@@ -824,6 +824,7 @@ body.week .weekcard>.wnote{display:none!important}
 }
   .otime{display:inline-block;margin-right:6px;font-size:11px;color:var(--ink2)}
   .apphead { position: sticky; top: 0; z-index: 30; background: #fff; box-shadow: 0 1px 0 var(--line); }
+  .pasteopen{width:100%;background:#fff}
 </style>
 </head>
 <body class="locked">
@@ -866,7 +867,8 @@ body.week .weekcard>.wnote{display:none!important}
     <div class="storewarn" id="storeWarn" hidden></div>
   <section class="form" id="formPanel">
 <div class="pastebar" id="pasteBar">
-  <div class="pastecard">
+  <button type="button" class="btn pasteopen" id="pasteOpen">لزق رسالة أوردر من واتساب</button>
+  <div class="pastecard" hidden>
     <div class="pastehead">
       <strong>لزق رسالة أوردر</strong>
       <span class="hint">أوردر واحد أو كذا أوردر مع بعض — بقرا الاسم والموبايل والعنوان والسطور، واللي مش واضح بيفضل فاضي.</span>
@@ -5055,10 +5057,15 @@ function parseOrders(raw) {
   });
 
   $("pasteToggle").addEventListener("click", function () {
-    var body = $("pasteBody");
-    var open = body.style.display !== "none";
-    body.style.display = open ? "none" : "";
-    $("pasteToggle").textContent = open ? "افتح" : "اقفل";
+    var card = document.querySelector("#pasteBar .pastecard");
+    if (card) card.hidden = true;
+    if ($("pasteOpen")) $("pasteOpen").hidden = false;
+  });
+
+  if ($("pasteOpen")) $("pasteOpen").addEventListener("click", function () {
+    var card = document.querySelector("#pasteBar .pastecard");
+    if (card) card.hidden = false;
+    this.hidden = true;
   });
 
   /* ---------- counter ---------- */

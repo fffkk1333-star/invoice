@@ -683,6 +683,19 @@
   .summary-page th, .summary-page td { border: 1px solid #333; padding: 2.2mm 2mm; text-align: center; }
   .summary-page th { background: #f0ece9; font-weight: 700; }
   .summary-page td.name { text-align: right; }
+  .summary-page table.stmt { table-layout: fixed; font-size: 9pt; }
+  .summary-page table.stmt th, .summary-page table.stmt td { padding: 2mm 1.3mm; }
+  .summary-page table.stmt th:nth-child(1), .summary-page table.stmt td:nth-child(1) { width: 4%; }
+  .summary-page table.stmt th:nth-child(2), .summary-page table.stmt td:nth-child(2) { width: 9%; }
+  .summary-page table.stmt th:nth-child(3), .summary-page table.stmt td:nth-child(3) { width: 10%; }
+  .summary-page table.stmt th:nth-child(4), .summary-page table.stmt td:nth-child(4) { width: 14%; }
+  .summary-page table.stmt th:nth-child(5), .summary-page table.stmt td:nth-child(5) { width: 16%; }
+  .summary-page table.stmt th:nth-child(6), .summary-page table.stmt td:nth-child(6) { width: 9%; }
+  .summary-page table.stmt th:nth-child(7), .summary-page table.stmt td:nth-child(7) { width: 7%; }
+  .summary-page table.stmt th:nth-child(8), .summary-page table.stmt td:nth-child(8) { width: 15%; }
+  .summary-page table.stmt th:nth-child(9), .summary-page table.stmt td:nth-child(9) { width: 7%; }
+  .summary-page table.stmt th:nth-child(10), .summary-page table.stmt td:nth-child(10) { width: 9%; }
+  .summary-page table.stmt td.reason { font-size: 8.5pt; line-height: 1.35; word-break: break-word; }
   .summary-page .grand { margin-top: 6mm; display: flex; justify-content: space-between; font-size: 12pt; font-weight: 700; border: 2px solid #111; padding: 3mm 4mm; }
   .summary-page .foot { margin-top: 10mm; display: flex; justify-content: space-between; font-size: 10pt; color: #333; }
   .summary-page + .summary-page { break-before: page; page-break-before: always; }
@@ -3077,6 +3090,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("ssumWrap").innerHTML = sellerStatementPageHtml(name);
   }
 
+  function shortDate(iso) {
+    var day = String(iso || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return printDate(iso);
+    return day.slice(8, 10) + "/" + day.slice(5, 7) + "/" + day.slice(0, 4);
+  }
+
   function sellerStatementPageHtml(name) {
     var list = statementOrders().filter(function (o) { return (sellerName(o) || "بدون سيلز") === name; });
     var comm = 0, paid = 0, due = 0, paidCount = 0, liveCount = 0;
@@ -3090,12 +3109,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var rows = list.map(function (o, i) {
       var info = commissionFor(o);
       var voided = isVoid(o);
+      var reason = o.notesAuto ? "" : String(o.notes || "").trim();
       return "<tr" + (voided ? ' style="color:#8a8a8a"' : "") + "><td>" + (i + 1) + "</td><td>" + esc(o.code || "-") +
-        "</td><td>" + esc(printDate(o.date)) + '</td><td class="name">' + esc(o.customer || "-") + "</td>" +
+        "</td><td>" + esc(shortDate(o.date)) + '</td><td class="name">' + esc(o.customer || "-") + "</td>" +
         '<td class="name">' + esc(orderParts(o) || "-") + "</td><td>" + esc(o.total || "-") + "</td>" +
         "<td>" + (numOf(o.discount) ? fmtNum(numOf(o.discount)) : "-") + "</td>" +
+        '<td class="name reason">' + esc(reason || "-") + "</td>" +
         "<td>" + (voided ? statusLabel(o) : fmtNum(info.value)) + "</td>" +
-        "<td>" + (voided ? "مستثنى" : (o.paid ? "✓ " + printDate(o.paid) : "لسه")) + "</td></tr>";
+        "<td>" + (voided ? "مستثنى" : (o.paid ? "✓ " + shortDate(o.paid) : "لسه")) + "</td></tr>";
     }).join("");
     return '<div class="summary-page">' +
         '<div class="shead"><div class="n">' + esc(BRAND.name) + '</div><div class="s">' + esc(BRAND.sub) + "</div></div>" +
@@ -3103,7 +3124,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<p style="text-align:center;font-size:11pt;margin:0 0 4mm">' + esc(sheetPeriod || periodLabel()) +
           " · اطبع في " + esc(printDate(todayIso())) + "</p>" +
         (rows.length
-          ? "<table><thead><tr><th>#</th><th>الكود</th><th>التاريخ</th><th>العميل</th><th>الطلب</th><th>الإجمالي</th><th>الخصم</th><th>العمولة</th><th>اتدفعت</th></tr></thead><tbody>" +
+          ? '<table class="stmt">' +
+            "<thead><tr><th>#</th><th>الكود</th><th>التاريخ</th><th>العميل</th><th>الطلب</th><th>الإجمالي</th><th>الخصم</th><th>سبب الخصم</th><th>العمولة</th><th>اتدفعت</th></tr></thead><tbody>" +
             rows + "</tbody></table>" +
             '<div class="grand"><span>عدد الأوردرات: ' + liveCount + "</span><span>العمولة: " + fmtNum(comm) + " جنيه</span></div>" +
             '<div class="srow"><span>اتدفع: ' + fmtNum(paid) + " جنيه (" + paidCount + " أوردر)</span><span>لسه: " + fmtNum(due) + " جنيه</span></div>"
@@ -3187,8 +3209,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var measured = Math.max(base, Math.ceil(clone.getBoundingClientRect().height));
     ruler.parentNode.removeChild(ruler);
     var h = measured;
+    var markup = clone.outerHTML.replace(/<(br|hr|img|input|col|meta|link|source|area|base|wbr)([^>]*?)(\/?)>/g,
+      function (all, tag, rest, slash) { return slash ? all : "<" + tag + rest + "/>"; });
     var html = '<div xmlns="http://www.w3.org/1999/xhtml" style="direction:rtl">' +
-      "<style>" + cssText + "</style>" + clone.outerHTML + "</div>";
+      "<style>" + cssText + "</style>" + markup + "</div>";
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' +
       '<foreignObject width="100%" height="100%">' + html + "</foreignObject></svg>";
     var url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);

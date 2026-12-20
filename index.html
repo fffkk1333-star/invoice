@@ -914,6 +914,7 @@
         <button type="button" class="btn wfiles" id="backupBtn">احفظ نسخة على جهازك</button>
         <button type="button" class="btn wfiles" id="restoreBtn">ارجع نسخة</button>
         <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+        <button type="button" class="btn wfiles" id="rollbackBtn">رجّع القايمة ٤٣</button>
         <button type="button" class="btn wfiles" id="ordersImportBtn">استورد ملف اوردرات</button>
         <input type="file" id="ordersImportFile" accept=".json,application/json" hidden>
       </div>
@@ -1737,6 +1738,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
   /* private import: he picks a JSON file from his device, nothing leaves the browser */
+  $("rollbackBtn").addEventListener("click", rollbackBatch);
   $("ordersImportBtn").addEventListener("click", function () { $("ordersImportFile").click(); });
   $("ordersImportFile").addEventListener("change", function () {
     var file = this.files && this.files[0];
@@ -2483,6 +2485,54 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   var EXTRA_FILE = "orders-extra.json";
   var extraTried = false;
+
+  /* undo the batch: drop the rows the merge added, put back any row it changed in place */
+  function rollbackBatch() {
+    var added = 0, restored = 0, keptKeys = [];
+    var snapshot = null;
+    try { snapshot = parseStoredOrders(localStorage.getItem(BATCH_BACKUP_KEY)); } catch (e) { snapshot = null; }
+    var byCode = {};
+    (snapshot || []).forEach(function (o) {
+      var c = normCode(o && o.code);
+      if (c && !o.extraBatch) byCode[c] = o;
+    });
+    var keep = [];
+    batch.forEach(function (o) {
+      if (!o || !o.extraBatch) { keep.push(o); return; }
+      if (o.extraTouched) {
+        var old = byCode[normCode(o.code)];
+        if (old) {
+          var back = cloneOrder(old);
+          back.uid = o.uid;
+          keep.push(back);
+          restored += 1;
+          if (o.extraId) keptKeys.push(o.extraId);
+          return;
+        }
+      }
+      added += 1;
+      if (o.extraId) keptKeys.push(o.extraId);
+    });
+    if (!added && !restored) {
+      weekSay("مفيش أوردرات من الدفعة في القايمة — القايمة زي ما هي", "warn");
+      return;
+    }
+    batch = keep;
+    /* let the same batch come back on a later reload if he wants it */
+    if (keptKeys.length) {
+      try {
+        var seen = extraSeen().filter(function (k) { return keptKeys.indexOf(k) < 0; });
+        localStorage.setItem(EXTRA_SEEN_KEY, JSON.stringify(seen));
+      } catch (e) { /* ignore */ }
+    }
+    saveBatch();
+    markAccountantNotes();
+    renderBatchList();
+    renderBatchPages();
+    renderComm();
+    renderWeek();
+    weekSay("شيلت " + added + " أوردر من الدفعة" + (restored ? " ورجعت " + restored + " أوردر لحالته" : "") + " — القايمة رجعت لـ " + batch.length + " أوردر", "ok");
+  }
 
   function loadExtraOrders() {
     if (extraTried) return;

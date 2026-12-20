@@ -1,8 +1,8 @@
 {
- "batchId": "b1",
+ "batchId": "b2",
  "orders": [
   {
-   "uid": "x1",
+   "uid": "y1",
    "code": "3726",
    "seller": "بسمة سامى",
    "discount": "0",
@@ -34,7 +34,7 @@
    "seq": 1
   },
   {
-   "uid": "x2",
+   "uid": "y2",
    "code": "1921",
    "seller": "زينب نادي",
    "discount": "0",
@@ -66,9 +66,8 @@
    "seq": 2
   },
   {
-   "uid": "x3",
-   "code": "3759",
-   "replace": true,
+   "uid": "y3",
+   "code": "37599",
    "seller": "منار بلال",
    "discount": "125",
    "customer": "هيام محمد",
@@ -109,7 +108,7 @@
    "seq": 3
   },
   {
-   "uid": "x4",
+   "uid": "y4",
    "code": "4030",
    "seller": "رودينا",
    "discount": "300",
@@ -141,7 +140,7 @@
    "seq": 4
   },
   {
-   "uid": "x5",
+   "uid": "y5",
    "code": "4029",
    "seller": "فاطمة عوض",
    "discount": "15",
@@ -168,7 +167,7 @@
    "seq": 5
   },
   {
-   "uid": "x6",
+   "uid": "y6",
    "code": "4033",
    "seller": "شهد عبدالنيي",
    "discount": "0",
@@ -205,7 +204,7 @@
    "seq": 6
   },
   {
-   "uid": "x7",
+   "uid": "y7",
    "code": "4036",
    "seller": "ميرهان محمد",
    "discount": "0",
@@ -232,7 +231,7 @@
    "seq": 7
   },
   {
-   "uid": "x8",
+   "uid": "y8",
    "code": "3000",
    "seller": "كيان محمد",
    "discount": "0",
@@ -264,7 +263,7 @@
    "seq": 8
   },
   {
-   "uid": "x10",
+   "uid": "y9",
    "code": "3225",
    "seller": "زيادحسين",
    "discount": "0",
@@ -296,7 +295,7 @@
    "seq": 9
   },
   {
-   "uid": "x11",
+   "uid": "y10",
    "code": "3762",
    "seller": "نهى خيرى",
    "discount": "0",
@@ -328,7 +327,7 @@
    "seq": 10
   },
   {
-   "uid": "x9",
+   "uid": "y11",
    "code": "3770",
    "seller": "كيان محمد",
    "discount": "0",

@@ -3244,6 +3244,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("weekRevCount").textContent = String(list.filter(function (o) { return reviewReasons(o).length > 0; }).length);
     }
     if ($("weekRange")) $("weekRange").textContent = listSpanLabel();
+    var cf = document.querySelector("#weekPanel .cfilters");
+    if (cf) cf.hidden = count === 0;
     if ($("sellerFiles") && !$("sellerFiles").hidden) renderSellerFiles();
     if ($("weekCount")) $("weekCount").textContent = count + " أوردر · " + listSpanLabel();
     var agg = sellerAgg(list);

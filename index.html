@@ -2481,6 +2481,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return String(batchId || "extra") + "|" + own;
   }
 
+  var EXTRA_FILE = "orders-extra.json";
+  var extraTried = false;
+
+  function loadExtraOrders() {
+    if (extraTried) return;
+    extraTried = true;
+    try {
+      if (typeof fetch !== "function") return;
+      fetch(EXTRA_FILE + "?v=" + Date.now(), { cache: "no-store" })
+        .then(function (response) { return response && response.ok ? response.json() : null; })
+        .then(function (data) { if (data) mergeExtraList(data); })
+        .catch(function () { /* no file: the page stays exactly as it is */ });
+    } catch (e) { /* ignore */ }
+  }
+
   function mergeExtraList(data) {
     var incoming = null, batchId = "";
     if (Array.isArray(data)) incoming = data;
@@ -4732,6 +4747,7 @@ function parseOrders(raw) {
   renderComm();
   renderWeek();
   setMode("single");
+  loadExtraOrders();
   if (!restored && !batch.length) $("code").focus();
   if (window.ResizeObserver) new ResizeObserver(fit).observe($("sheetwrap"));
 })();

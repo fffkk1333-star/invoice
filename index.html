@@ -2303,6 +2303,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (order && order.extraId) out.extraId = String(order.extraId);
     if (order && order.extraBatch) out.extraBatch = String(order.extraBatch);
     if (order && order.extraTouched) out.extraTouched = String(order.extraTouched);
+    if (order && order.extraSeq != null) out.extraSeq = Number(order.extraSeq) || 0;
     ["code", "customer", "date", "address", "phone", "phone2", "delegate", "seller", "total", "shipping", "discount", "calcError", "commission", "notes", "paid", "status"].forEach(function (k) {
       out[k] = order && order[k] != null ? String(order[k]) : "";
     });
@@ -2566,11 +2567,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (data && Array.isArray(data.orders)) { incoming = data.orders; batchId = String(data.batchId || ""); }
     else if (data && Array.isArray(data.list)) { incoming = data.list; batchId = String(data.batchId || ""); }
     if (!incoming || !incoming.length) return 0;
-    var added = 0, updated = 0, addedKeys = [], seen = extraSeen();
+    var added = 0, updated = 0, addedKeys = [], seen = extraSeen(), seqMoved = false;
     incoming.forEach(function (raw, index) {
       if (!raw || typeof raw !== "object") return;
       var key = extraRowKey(raw, index, batchId);
-      if (seen.indexOf(key) >= 0) return;
+      if (seen.indexOf(key) >= 0) {
+        /* the file may renumber a row it already pushed: keep its place in the batch order */
+        if (raw.seq != null) batch.forEach(function (o) {
+          if (o && o.extraId === key && Number(o.extraSeq) !== Number(raw.seq)) {
+            o.extraSeq = Number(raw.seq) || 0;
+            seqMoved = true;
+          }
+        });
+        return;
+      }
       var code = normCode(raw.code);
       if (raw.replace) {
         var target = null;
@@ -2602,13 +2612,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       order.uid = newUid();
       order.extraId = key;
       order.extraBatch = batchId || "extra";
+      order.extraSeq = raw.seq != null ? (Number(raw.seq) || 0) : 0;
       if (order.notes && String(order.notes).trim()) order.notesAuto = true;
       batch.push(order);
       selected[order.uid] = true;
       added += 1;
       addedKeys.push(key);
     });
-    if (!added && !updated) return 0;
+    var extras = batch.filter(function (o) { return o && o.extraBatch; });
+    if (extras.length > 1 && extras.every(function (o) { return Number(o.extraSeq) > 0; })) {
+      var sorted = extras.slice().sort(function (a, b) { return Number(a.extraSeq) - Number(b.extraSeq); });
+      var same = sorted.every(function (o, i) { return o === extras[i]; });
+      if (!same) {
+        var k = 0;
+        batch = batch.map(function (o) { return o && o.extraBatch ? sorted[k++] : o; });
+        seqMoved = true;
+      }
+    }
+    if (!added && !updated && !seqMoved) return 0;
     markExtraSeen(addedKeys);
     saveBatch();
     markAccountantNotes();
@@ -2619,7 +2640,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var msg = [];
     if (added) msg.push("اتضافت " + added + " أوردرات جديدة");
     if (updated) msg.push("اتعدلت " + updated + " أوردرات موجودة");
-    showUndo(msg.join(" و") + " من ملف الدفعة — راجعهم", null);
+    if (msg.length) showUndo(msg.join(" و") + " من ملف الدفعة — راجعهم", null);
     return added + updated;
   }
 

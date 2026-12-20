@@ -2576,6 +2576,52 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     el.hidden = !text;
   }
 
+  /* purge: remove rows by identity (code + customer + total), never by batch id */
+  function purgeByIdentity(list) {
+    var ids = (list || []).filter(function (r) { return r && typeof r === "object"; });
+    if (!ids.length) return { removed: 0, restored: 0, left: 0 };
+    var backup = null;
+    try { backup = parseStoredOrders(localStorage.getItem(BATCH_BACKUP_KEY)); } catch (e) { backup = null; }
+    var byCode = {};
+    (backup || []).forEach(function (o) {
+      var c = normCode(o && o.code);
+      if (c) byCode[c] = o;
+    });
+    var removed = 0, restored = 0, left = 0;
+    var keep = [];
+    batch.forEach(function (o) {
+      var hit = null;
+      if (o) {
+        var code = normCode(o.code);
+        var name = String(o.customer == null ? "" : o.customer).trim();
+        var total = numOf(o.total);
+        ids.forEach(function (id) {
+          if (hit) return;
+          if (normCode(id.code) === code &&
+              String(id.customer == null ? "" : id.customer).trim() === name &&
+              numOf(id.total) === total) hit = id;
+        });
+      }
+      if (!hit) { keep.push(o); return; }
+      var old = byCode[normCode(o.code)];
+      if (old) {
+        var back = cloneOrder(old);
+        back.uid = o.uid;
+        keep.push(back);
+        restored += 1;
+        return;
+      }
+      if (hit.wasEdit) { /* one of his own rows that was overwritten: never delete it */
+        keep.push(o);
+        left += 1;
+        return;
+      }
+      removed += 1;
+    });
+    batch = keep;
+    return { removed: removed, restored: restored, left: left };
+  }
+
   function applyExtraFile(data) {
     var incoming = null, batchId = "";
     if (Array.isArray(data)) incoming = data;
@@ -2585,6 +2631,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var fileBatch = batchId || "extra";
     var applied = appliedBatchId();
     if (applied && applied === fileBatch) return;
+
+    if (data && data.purge) {
+      var res = purgeByIdentity(incoming);
+      try { localStorage.setItem(EXTRA_SEEN_KEY, "[]"); } catch (e) { /* ignore */ }
+      saveBatch();
+      markAccountantNotes();
+      renderBatchList();
+      renderBatchPages();
+      renderComm();
+      renderWeek();
+      saveExtraState({ batchId: fileBatch, savedAt: new Date().toISOString(), snapshot: { batchId: fileBatch, orders: batch.map(cloneOrder) } });
+      var msg = [];
+      if (res.removed) msg.push("شيلت " + res.removed + " أوردر");
+      if (res.restored) msg.push("رجعت " + res.restored + " أوردر لحالته");
+      if (res.left) msg.push("سيبت " + res.left + " أوردر زي ما هو (مفيش نسخة منه)");
+      if (!res.removed && !res.restored) msg.push("مفيش حاجة من الدفعة في القايمة");
+      batchNote(msg.join(" · "));
+      return;
+    }
 
     var undone = { removed: 0, restored: 0, kept: 0 };
     if (applied) {

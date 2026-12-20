@@ -1,4 +1,62 @@
 {
- "batchId": "reset1",
- "orders": []
+ "batchId": "purge1",
+ "purge": true,
+ "orders": [
+  {
+   "code": "3726",
+   "customer": "حسن ناصر محروس",
+   "total": "1485"
+  },
+  {
+   "code": "1921",
+   "customer": "عمر شوقي محمد عبدالهادي",
+   "total": "1540"
+  },
+  {
+   "code": "3759",
+   "customer": "هيام محمد",
+   "total": "1660",
+   "wasEdit": true
+  },
+  {
+   "code": "4030",
+   "customer": "كمال أحمد",
+   "total": "5670"
+  },
+  {
+   "code": "4029",
+   "customer": "مها صابر",
+   "total": "1230"
+  },
+  {
+   "code": "4033",
+   "customer": "وهبه",
+   "total": "1370"
+  },
+  {
+   "code": "4036",
+   "customer": "أحمد محمود عبد الستار",
+   "total": "1940"
+  },
+  {
+   "code": "3000",
+   "customer": "بيشوي جورج",
+   "total": "990"
+  },
+  {
+   "code": "3225",
+   "customer": "عبدالسلام محمد",
+   "total": "1745"
+  },
+  {
+   "code": "3762",
+   "customer": "كريم محمد",
+   "total": "1600"
+  },
+  {
+   "code": "3770",
+   "customer": "محمد محمود الرفاعي",
+   "total": "2070"
+  }
+ ]
 }

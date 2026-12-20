@@ -920,6 +920,7 @@
       </div>
       <p class="wnote">الملف اللي بينزل من «احفظ نسخة على جهازك» هو اللي بيحمي قائمتك — احتفظ بيه بره المتصفح، ولو القائمة ضاعت ارجعها بـ«ارجع نسخة».</p>
       <div class="wmsg" id="weekMsg"></div>
+      <p class="wnote" id="extraNote" hidden></p>
       <p class="wmeta" id="weekMeta"></p>
 
       <div class="wquick" id="weekQuick" hidden>
@@ -2488,50 +2489,119 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   /* undo the batch: drop the rows the merge added, put back any row it changed in place */
   function rollbackBatch() {
-    var added = 0, restored = 0, keptKeys = [];
-    var snapshot = null;
-    try { snapshot = parseStoredOrders(localStorage.getItem(BATCH_BACKUP_KEY)); } catch (e) { snapshot = null; }
-    var byCode = {};
-    (snapshot || []).forEach(function (o) {
-      var c = normCode(o && o.code);
-      if (c && !o.extraBatch) byCode[c] = o;
-    });
-    var keep = [];
-    batch.forEach(function (o) {
-      if (!o || !o.extraBatch) { keep.push(o); return; }
-      if (o.extraTouched) {
-        var old = byCode[normCode(o.code)];
-        if (old) {
-          var back = cloneOrder(old);
-          back.uid = o.uid;
-          keep.push(back);
-          restored += 1;
-          if (o.extraId) keptKeys.push(o.extraId);
-          return;
-        }
-      }
-      added += 1;
-      if (o.extraId) keptKeys.push(o.extraId);
-    });
-    if (!added && !restored) {
-      weekSay("مفيش أوردرات من الدفعة في القايمة — القايمة زي ما هي", "warn");
-      return;
-    }
-    batch = keep;
-    /* let the same batch come back on a later reload if he wants it */
-    if (keptKeys.length) {
-      try {
-        var seen = extraSeen().filter(function (k) { return keptKeys.indexOf(k) < 0; });
-        localStorage.setItem(EXTRA_SEEN_KEY, JSON.stringify(seen));
-      } catch (e) { /* ignore */ }
-    }
+    var applied = appliedBatchId();
+    if (!applied) { weekSay("مفيش أوردرات من الدفعة في القايمة — القايمة زي ما هي", "warn"); return; }
+    var snap = extraSnapshot();
+    var res = undoBatch(applied, snap);
+    if (!res.removed && !res.restored) { weekSay("مفيش أوردرات من الدفعة في القايمة — القايمة زي ما هي", "warn"); return; }
+    try { localStorage.removeItem(EXTRA_STATE_KEY); } catch (e) { /* ignore */ }
     saveBatch();
     markAccountantNotes();
     renderBatchList();
     renderBatchPages();
     renderComm();
     renderWeek();
-    weekSay("شيلت " + added + " أوردر من الدفعة" + (restored ? " ورجعت " + restored + " أوردر لحالته" : "") + " — القايمة رجعت لـ " + batch.length + " أوردر", "ok");
+    weekSay("شيلت " + res.removed + " أوردر من الدفعة" + (res.restored ? " ورجعت " + res.restored + " أوردر لحالته" : "") +
+      (res.kept ? " وسيبت " + res.kept + " أوردر زي ما هو" : "") + " — القايمة رجعت لـ " + batch.length + " أوردر", "ok");
+  }
+
+  var EXTRA_STATE_KEY = "invoice.extra.state.v1";
+
+  function extraState() {
+    try {
+      var raw = localStorage.getItem(EXTRA_STATE_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      return data && typeof data === "object" ? data : null;
+    } catch (e) { return null; }
+  }
+
+  function saveExtraState(state) {
+    try { localStorage.setItem(EXTRA_STATE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  /* which batch is already applied right now: the stored one, or what the rows themselves say */
+  function appliedBatchId() {
+    var state = extraState();
+    if (state && state.batchId) return String(state.batchId);
+    var found = "";
+    batch.forEach(function (o) { if (!found && o && o.extraBatch) found = String(o.extraBatch); });
+    return found;
+  }
+
+  function extraSnapshot() {
+    var state = extraState();
+    if (state && state.snapshot && state.snapshot.batchId === state.batchId) return state.snapshot;
+    try {
+      var rows = parseStoredOrders(localStorage.getItem(BATCH_BACKUP_KEY));
+      if (rows && rows.length) return { batchId: "", orders: rows };
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  /* remove the rows a batch added, put back the rows it changed in place */
+  function undoBatch(batchId, snapshot) {
+    var removed = 0, restored = 0, kept = 0;
+    if (!batchId) return { removed: removed, restored: restored, kept: kept };
+    var byCode = {};
+    ((snapshot && snapshot.orders) || []).forEach(function (o) {
+      var c = normCode(o && o.code);
+      if (c && !o.extraBatch) byCode[c] = o;
+    });
+    var keep = [];
+    batch.forEach(function (o) {
+      if (!o || o.extraBatch !== batchId) { keep.push(o); return; }
+      if (o.extraTouched === batchId) {
+        var old = byCode[normCode(o.code)];
+        if (old) {
+          var back = cloneOrder(old);
+          back.uid = o.uid;
+          keep.push(back);
+          restored += 1;
+          return;
+        }
+        keep.push(o);
+        kept += 1;
+        return;
+      }
+      removed += 1;
+    });
+    batch = keep;
+    return { removed: removed, restored: restored, kept: kept };
+  }
+
+  function batchNote(text) {
+    var el = $("extraNote");
+    if (!el) return;
+    el.textContent = text || "";
+    el.hidden = !text;
+  }
+
+  function applyExtraFile(data) {
+    var incoming = null, batchId = "";
+    if (Array.isArray(data)) incoming = data;
+    else if (data && Array.isArray(data.orders)) { incoming = data.orders; batchId = String(data.batchId || ""); }
+    else if (data && Array.isArray(data.list)) { incoming = data.list; batchId = String(data.batchId || ""); }
+    if (!incoming || !incoming.length) return;
+    var fileBatch = batchId || "extra";
+    var applied = appliedBatchId();
+    if (applied && applied === fileBatch) return;
+
+    var undone = { removed: 0, restored: 0, kept: 0 };
+    if (applied) {
+      var snap = extraSnapshot();
+      undone = undoBatch(applied, snap);
+      if (!snap) batchNote("الدفعة القديمة اتشالت من غير نسخة احتياطية — راجع القايمة");
+    }
+
+    var pre = batch.map(cloneOrder);
+    mergeExtraList(data);
+    saveExtraState({ batchId: fileBatch, savedAt: new Date().toISOString(), snapshot: { batchId: fileBatch, orders: pre } });
+
+    var bits = [];
+    if (undone.removed) bits.push("شيلت " + undone.removed + " أوردر من الدفعة القديمة");
+    if (undone.restored) bits.push("رجعت " + undone.restored + " أوردر لحالته");
+    if (undone.kept) bits.push("سيبت " + undone.kept + " أوردر زي ما هو لأن مفيش نسخة منه");
+    batchNote(bits.length ? bits.join(" · ") : "");
   }
 
   function loadExtraOrders() {
@@ -2541,7 +2611,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (typeof fetch !== "function") return;
       fetch(EXTRA_FILE + "?v=" + Date.now(), { cache: "no-store" })
         .then(function (response) { return response && response.ok ? response.json() : null; })
-        .then(function (data) { if (data) mergeExtraList(data); })
+        .then(function (data) { if (data) applyExtraFile(data); })
         .catch(function () { /* no file: the page stays exactly as it is */ });
     } catch (e) { /* ignore */ }
   }

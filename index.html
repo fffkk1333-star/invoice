@@ -788,6 +788,33 @@
 body.week #backupBtn,body.week #restoreBtn,body.week #rollbackBtn,
 body.week #ordersImportBtn,body.week #sfOpen,body.week #weekCount,
 body.week .weekcard>.wnote{display:none!important}
+/* ---- mobile: the orders list reads as cards, not a wide table ---- */
+@media screen and (max-width:760px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .commcard{background:transparent;border:0;border-radius:0;overflow:visible}
+  .wtable{display:block;width:100%}
+  .wtable colgroup,.wtable thead{display:none}
+  .wtable tbody{display:block}
+  .wtable tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;background:#fff;
+    border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+  .wtable td{border:0!important;padding:0!important;width:auto!important;font-size:14px;text-align:right;background:transparent!important}
+  .wtable td::before{content:attr(data-l);display:block;color:var(--ink2);font-size:11px;margin-bottom:3px;font-weight:400}
+  .wtable td.c{grid-column:1/-1;order:-4;font-size:12px;color:var(--ink2)}
+  .wtable td.c::before{content:none}
+  .wtable td.nm{grid-column:1/-1;order:-3;font-size:17px;font-weight:700;line-height:1.3}
+  .wtable td.nm::before{content:none}
+  .wtable td.nm .sellmini{display:none}
+  .wtable td.tot{order:-2;font-size:18px;font-weight:700}
+  .wtable td.sell{order:-2}
+  .wtable td.parts{grid-column:1/-1}
+  .wtable td.note{grid-column:1/-1}
+  .wtable td.act{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-start;margin-top:2px}
+  .wtable td.act::before{content:none}
+  .wtable td.act .reset{width:auto;padding:6px 12px;font-size:13px}
+  .wtable .notein,.wtable .cell,.wtable .stsel{width:100%!important;font-size:14px}
+  .wtable td.cempty{grid-column:1/-1;text-align:center;color:var(--ink2);padding:14px 4px!important}
+  .wtable td.cempty::before{content:none}
+}
 </style>
 </head>
 <body class="locked">
@@ -993,7 +1020,7 @@ body.week .weekcard>.wnote{display:none!important}
       </div>
       <div class="wmsg" id="weekMsg"></div>
       <p class="wnote" id="extraNote" hidden></p>
-      <p class="wmeta" id="weekMeta"></p>
+      <p class="wmeta" id="weekMeta" dir="ltr"></p>
 
       <div class="wquick" id="weekQuick" hidden>
         <div class="qhead"><strong>الأوردر مش في الفهرس — اكتبه بالإيد</strong></div>
@@ -4189,27 +4216,27 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (isVoid(order)) tr.classList.add("voidrow");
     if (order.extraBatch || order.extraTouched) tr.classList.add("extrarow");
     tr.innerHTML =
-        '<td class="c">' + esc(order.code || "—") +
+        '<td class="c" data-l="الكود">' + esc(order.code || "—") +
           (reasons.length ? '<span class="revtag" title="' + esc(reasons.join(" · ")) + '">⚠</span>' : "") +
           "</td>" +
-        '<td class="date">' + esc(order.date ? printDate(order.date) : "—") + "</td>" +
+        '<td class="date" data-l="التاريخ">' + esc(order.date ? printDate(order.date) : "—") + "</td>" +
         '<td class="nm" data-cedit="' + order.uid + '" title="افتح الأوردر للتعديل">' + esc(order.customer || "—") +
           '<span class="sellmini">' + esc(order.seller || "") + "</span></td>" +
-        '<td class="ph" dir="ltr">' + esc(order.phone || "—") + "</td>" +
-        '<td class="parts">' + esc(orderParts(order) || "—") + "</td>" +
-        '<td class="tot">' + esc(order.total || "—") + "</td>" +
-        '<td class="sell">' + esc(order.seller || "—") + "</td>" +
-        '<td class="note"><input class="notein" data-cnote="' + order.uid + '" value="' + esc(order.notes || "") + '" placeholder="سبب الخصم / ملاحظات"></td>' +
-        '<td class="num disc"><input class="cell" data-cdisc="' + order.uid + '" inputmode="decimal" dir="ltr" value="' + esc(order.discount || "") + '" placeholder="0">' +
+        '<td class="ph" data-l="الموبايل" dir="ltr">' + esc(order.phone || "—") + "</td>" +
+        '<td class="parts" data-l="الطلب">' + esc(orderParts(order) || "—") + "</td>" +
+        '<td class="tot" data-l="الإجمالي">' + esc(order.total || "—") + "</td>" +
+        '<td class="sell" data-l="السيلز">' + esc(order.seller || "—") + "</td>" +
+        '<td class="note" data-l="ملاحظات"><input class="notein" data-cnote="' + order.uid + '" value="' + esc(order.notes || "") + '" placeholder="سبب الخصم / ملاحظات"></td>' +
+        '<td class="num disc" data-l="الخصم"><input class="cell" data-cdisc="' + order.uid + '" inputmode="decimal" dir="ltr" value="' + esc(order.discount || "") + '" placeholder="0">' +
           (info.error ? '<span class="errtag" data-cerr="' + order.uid + '">خطأ −' + fmtNum(info.error) + "</span>" : "") +
         "</td>" +
-        '<td class="num comm"><input class="cell' + (info.manual ? " manual" : "") + '" data-ccomm="' + order.uid + '" inputmode="decimal" dir="ltr" value="' + esc(shown) + '" placeholder="0"></td>' +
-        '<td class="st"><select class="stsel" data-cstatus="' + order.uid + '" aria-label="حالة الأوردر">' +
+        '<td class="num comm" data-l="العمولة"><input class="cell' + (info.manual ? " manual" : "") + '" data-ccomm="' + order.uid + '" inputmode="decimal" dir="ltr" value="' + esc(shown) + '" placeholder="0"></td>' +
+        '<td class="st" data-l="الحالة"><select class="stsel" data-cstatus="' + order.uid + '" aria-label="حالة الأوردر">' +
           '<option value=""' + (order.status ? "" : " selected") + ">عادي</option>" +
           '<option value="cancelled"' + (order.status === "cancelled" ? " selected" : "") + ">ملغي</option>" +
           '<option value="returned"' + (order.status === "returned" ? " selected" : "") + ">مرتجع</option>" +
         "</select></td>" +
-        '<td class="paid"><button type="button" class="paidbtn' + (order.paid ? " on" : "") + '" data-cpaid="' + order.uid + '" aria-pressed="' + (order.paid ? "true" : "false") + '" title="' +
+        '<td class="paid" data-l="اتدفعت"><button type="button" class="paidbtn' + (order.paid ? " on" : "") + '" data-cpaid="' + order.uid + '" aria-pressed="' + (order.paid ? "true" : "false") + '" title="' +
           (order.paid ? "اتدفعت يوم " + esc(printDate(order.paid)) + " — دوس تلغي" : "دوس لما تتقبض") + '">' +
           (order.paid ? "✓ اتدفعت" : "لسه") + "</button></td>" +
         '<td class="act"><button type="button" class="reset" data-creset="' + order.uid + '" title="احسبها أوتوماتيك" aria-label="احسبها أوتوماتيك">↺</button>' +

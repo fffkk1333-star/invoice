@@ -914,6 +914,8 @@
         <button type="button" class="btn wfiles" id="backupBtn">احفظ نسخة على جهازك</button>
         <button type="button" class="btn wfiles" id="restoreBtn">ارجع نسخة</button>
         <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+        <button type="button" class="btn wfiles" id="ordersImportBtn">استورد ملف اوردرات</button>
+        <input type="file" id="ordersImportFile" accept=".json,application/json" hidden>
       </div>
       <p class="wnote">الملف اللي بينزل من «احفظ نسخة على جهازك» هو اللي بيحمي قائمتك — احتفظ بيه بره المتصفح، ولو القائمة ضاعت ارجعها بـ«ارجع نسخة».</p>
       <div class="wmsg" id="weekMsg"></div>
@@ -1734,6 +1736,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     reader.readAsText(file);
   });
 
+  /* private import: he picks a JSON file from his device, nothing leaves the browser */
+  $("ordersImportBtn").addEventListener("click", function () { $("ordersImportFile").click(); });
+  $("ordersImportFile").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data = null;
+      try { data = JSON.parse(String(reader.result)); } catch (e) { data = null; }
+      if (!data) { weekSay("الملف مش مقروء — لازم يكون ملف JSON صحيح", "bad"); return; }
+      var changed = mergeExtraList(data);
+      if (!changed) weekSay("مفيش أوردرات جديدة في الملف — كلها موجودة خلاص", "warn");
+      else weekSay("اتضاف " + changed + " أوردر من الملف فوق القائمة — راجعهم", "ok");
+    };
+    reader.readAsText(file);
+  });
+
   /* another tab changed the list: take its version instead of overwriting it later */
   window.addEventListener("storage", function (event) {
     if (!event || event.key !== BATCH_KEY || !event.newValue) return;
@@ -2157,108 +2177,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   /* Orders written into the file. Each one: code, customer, date, address,
      phone, phone2, delegate, seller, total, lines[{qty,name,notes}]. */
-  var BATCH_SEED = [
-    {
-      "code": "4049",
-      "date": "2026-12-18",
-      "customer": "حمدي محمد عفيفي",
-      "address": "القليوبية - نوب طحا، شبين القناطر، القليوبية",
-      "phone": "01008264340",
-      "phone2": "01028230158",
-      "delegate": "",
-      "seller": "كيان محمد",
-      "total": "1,480",
-      "lines": [
-        {
-          "qty": "4",
-          "name": "كرسي دوبار - بيج",
-          "price": "",
-          "notes": "عدم التأخير"
-        },
-        {
-          "qty": "1",
-          "name": "ترابيزة مدورة - بيج",
-          "price": "",
-          "notes": ""
-        }
-      ]
-    },
-    {
-      "code": "4050",
-      "date": "2026-12-19",
-      "customer": "محمد جمال أبو يوسف",
-      "address": "القليوبية - شبرا الخيمة، بهتيم المرجوشي، شارع المزرعة",
-      "phone": "01128850692",
-      "phone2": "",
-      "delegate": "",
-      "seller": "",
-      "total": "3,495",
-      "lines": [
-        {
-          "qty": "50",
-          "name": "شلتة تركواز",
-          "price": "",
-          "notes": "دفع عند الاستلام، مفيش عربون، عايزهم الأحد للافتتاح"
-        }
-      ]
-    },
-    {
-      "code": "4051",
-      "date": "2026-12-19",
-      "customer": "الرائد سيد محمد",
-      "address": "القاهرة - الكيان العسكري، عماره 67 حي الياسمين",
-      "phone": "01004673553",
-      "phone2": "",
-      "delegate": "",
-      "seller": "Aya bahaa",
-      "total": "1,665",
-      "lines": [
-        {
-          "qty": "4",
-          "name": "كرسي سكر - بيج",
-          "price": "",
-          "notes": "الاستلام يوم الخميس الجاي"
-        },
-        {
-          "qty": "1",
-          "name": "ترابيزة مربعة - بيج",
-          "price": "",
-          "notes": ""
-        },
-        {
-          "qty": "4",
-          "name": "شلت - أورنج",
-          "price": "",
-          "notes": ""
-        },
-        {
-          "qty": "1",
-          "name": "هدية فازة ورد ديكور",
-          "price": "",
-          "notes": "هدية"
-        }
-      ]
-    },
-    {
-      "code": "4053",
-      "date": "2026-12-19",
-      "customer": "السيد حمدي",
-      "address": "القليوبية - شبلنجة، مركز بنها، شارع النصارة، برج المتحده",
-      "phone": "01026696092",
-      "phone2": "",
-      "delegate": "",
-      "seller": "",
-      "total": "3,495",
-      "lines": [
-        {
-          "qty": "50",
-          "name": "شلتة قعدة نبيتي",
-          "price": "",
-          "notes": "دفع عند الاستلام بعد المعاينة، مفيش عربون"
-        }
-      ]
-    }
-  ];
+  var BATCH_SEED = [];
 
   var batch = [];
   var archive = [];
@@ -2535,7 +2454,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   /* ---------- extra orders pushed from orders-extra.json ---------- */
-  var EXTRA_FILE = "orders-extra.json";
   var extraTried = false;
 
   var EXTRA_SEEN_KEY = "invoice.extra.seen.v1";
@@ -2570,6 +2488,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if (data && Array.isArray(data.list)) { incoming = data.list; batchId = String(data.batchId || ""); }
     if (!incoming || !incoming.length) return 0;
     var added = 0, updated = 0, addedKeys = [], seen = extraSeen(), seqMoved = false;
+    var noSeq = incoming.some(function (r) { return r && typeof r === "object" && r.seq == null; });
+    if (noSeq) batch.forEach(function (o) {
+      if (o && o.extraBatch && o.extraSeq != null) o.extraSeq = Number(o.extraSeq) + incoming.length;
+    });
     incoming.forEach(function (raw, index) {
       if (!raw || typeof raw !== "object") return;
       var key = extraRowKey(raw, index, batchId);
@@ -2617,7 +2539,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       order.uid = newUid();
       order.extraId = key;
       order.extraBatch = batchId || "extra";
-      order.extraSeq = raw.seq != null ? (Number(raw.seq) || 0) : 0;
+      order.extraSeq = raw.seq != null ? (Number(raw.seq) || 0) : (index + 1);
       if (order.notes && String(order.notes).trim()) order.notesAuto = true;
       batch.push(order);
       selected[order.uid] = true;
@@ -2647,18 +2569,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (updated) msg.push("اتعدلت " + updated + " أوردرات موجودة");
     if (msg.length) showUndo(msg.join(" و") + " من ملف الدفعة — راجعهم", null);
     return added + updated;
-  }
-
-  function loadExtraOrders() {
-    if (extraTried) return;
-    extraTried = true;
-    try {
-      if (typeof fetch !== "function") return;
-      fetch(EXTRA_FILE + "?v=" + Date.now(), { cache: "no-store" })
-        .then(function (response) { return response && response.ok ? response.json() : null; })
-        .then(function (data) { if (data) mergeExtraList(data); })
-        .catch(function () { /* no file yet, or not valid JSON: the page stays exactly as it is */ });
-    } catch (e) { /* ignore */ }
   }
 
   /* ---- commissions: period / seller / review helpers ---- */
@@ -4822,7 +4732,6 @@ function parseOrders(raw) {
   renderComm();
   renderWeek();
   setMode("single");
-  loadExtraOrders();
   if (!restored && !batch.length) $("code").focus();
   if (window.ResizeObserver) new ResizeObserver(fit).observe($("sheetwrap"));
 })();

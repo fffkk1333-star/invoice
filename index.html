@@ -790,7 +790,7 @@ body.week #ordersImportBtn,body.week #sfOpen,body.week #weekCount,
 body.week .weekcard>.wnote{display:none!important}
 /* ---- mobile: the orders list reads as cards, not a wide table ---- */
 @media screen and (max-width:760px){
-  html,body{max-width:100%;overflow-x:hidden}
+  body{max-width:100%;overflow-x:clip}
   .commcard{background:transparent;border:0;border-radius:0;overflow:visible}
   .wtable{display:block;width:100%}
   .wtable colgroup,.wtable thead{display:none}
